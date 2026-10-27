@@ -1,0 +1,161 @@
+@using BusRoute = BusTicketBookingSystem.Models.NewFolder.Route
+@model BusRoute
+
+@{
+    ViewData["Title"] = "Add New Route";
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="fw-bold mb-1">Add New Route</h1>
+                    <p class="text-muted mb-0">
+                        Create a new bus route and set its base fare.
+                    </p>
+                </div>
+
+                <a asp-area="Admin"
+                   asp-controller="Routes"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Back to List
+                </a>
+            </div>
+
+            <!-- Form Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3">
+                    </div>
+
+                    <form asp-area="Admin"
+                          asp-controller="Routes"
+                          asp-action="Create"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div class="row g-3">
+
+                            <!-- Origin Location -->
+                            <div class="col-md-6">
+                                <label asp-for="OriginLocation"
+                                       class="form-label fw-semibold">
+                                    Origin Location
+                                </label>
+
+                                <input asp-for="OriginLocation"
+                                       class="form-control"
+                                       placeholder="Example: Mohakhali" />
+
+                                <span asp-validation-for="OriginLocation"
+                                      class="text-danger">
+                                </span>
+                            </div>
+
+                            <!-- Origin District -->
+                            <div class="col-md-6">
+                                <label asp-for="OriginDistrict"
+                                       class="form-label fw-semibold">
+                                    Origin District
+                                </label>
+
+                                <input asp-for="OriginDistrict"
+                                       class="form-control"
+                                       placeholder="Example: Dhaka" />
+
+                                <span asp-validation-for="OriginDistrict"
+                                      class="text-danger">
+                                </span>
+                            </div>
+
+                            <!-- Destination Location -->
+                            <div class="col-md-6">
+                                <label asp-for="DestinationLocation"
+                                       class="form-label fw-semibold">
+                                    Destination Location
+                                </label>
+
+                                <input asp-for="DestinationLocation"
+                                       class="form-control"
+                                       placeholder="Example: Jamalpur Bus Stand" />
+
+                                <span asp-validation-for="DestinationLocation"
+                                      class="text-danger">
+                                </span>
+                            </div>
+
+                            <!-- Destination District -->
+                            <div class="col-md-6">
+                                <label asp-for="DestinationDistrict"
+                                       class="form-label fw-semibold">
+                                    Destination District
+                                </label>
+
+                                <input asp-for="DestinationDistrict"
+                                       class="form-control"
+                                       placeholder="Example: Jamalpur" />
+
+                                <span asp-validation-for="DestinationDistrict"
+                                      class="text-danger">
+                                </span>
+                            </div>
+
+                            <!-- Base Fare -->
+                            <div class="col-md-6">
+                                <label asp-for="BaseFare"
+                                       class="form-label fw-semibold">
+                                    Base Fare (৳)
+                                </label>
+
+                                <input asp-for="BaseFare"
+                                       type="number"
+                                       step="0.01"
+                                       min="0"
+                                       class="form-control"
+                                       placeholder="Example: 500" />
+
+                                <span asp-validation-for="BaseFare"
+                                      class="text-danger">
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="mt-4 d-flex gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-primary px-4">
+                                Save Route
+                            </button>
+
+                            <a asp-area="Admin"
+                               asp-controller="Routes"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary px-4">
+                                Cancel
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

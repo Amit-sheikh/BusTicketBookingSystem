@@ -1,0 +1,185 @@
+@model BusTicketBookingSystem.Models.Vehicle
+
+@{
+    ViewData["Title"] = "Add Vehicle";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">Add New Vehicle</h2>
+                    <p class="text-muted mb-0">
+                        Add a new bus to the booking system.
+                    </p>
+                </div>
+
+                <a href="@Url.Action("Index", "Vehicles", new { area = "Admin" })"
+                   class="btn btn-outline-secondary">
+                    Back to List
+                </a>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger">
+                            <strong>Vehicle save failed!</strong>
+
+                            <div asp-validation-summary="All"
+                                 class="mt-2">
+                            </div>
+                        </div>
+                    }
+
+                    <form method="post"
+                          action="@Url.Action("Create", "Vehicles", new { area = "Admin" })">
+
+                        @Html.AntiForgeryToken()
+
+                        <!-- Company Name -->
+                        <div class="mb-3">
+                            <label for="CompanyName"
+                                   class="form-label fw-bold">
+                                Company Name
+                            </label>
+
+                            <input name="CompanyName"
+                                   id="CompanyName"
+                                   type="text"
+                                   class="form-control"
+                                   value="@Model?.CompanyName"
+                                   placeholder="Example: Green Line"
+                                   required />
+
+                            <span class="text-danger">
+                                @Html.ValidationMessage("CompanyName")
+                            </span>
+                        </div>
+
+                        <!-- Company Phone -->
+                        <div class="mb-3">
+                            <label for="CompanyPhone"
+                                   class="form-label fw-bold">
+                                Company Phone
+                            </label>
+
+                            <input name="CompanyPhone"
+                                   id="CompanyPhone"
+                                   type="text"
+                                   class="form-control"
+                                   value="@Model?.CompanyPhone"
+                                   placeholder="Example: 01712345678" />
+
+                            <span class="text-danger">
+                                @Html.ValidationMessage("CompanyPhone")
+                            </span>
+                        </div>
+
+                        <!-- Registration Number -->
+                        <div class="mb-3">
+                            <label for="RegNumber"
+                                   class="form-label fw-bold">
+                                Registration Number
+                            </label>
+
+                            <input name="RegNumber"
+                                   id="RegNumber"
+                                   type="text"
+                                   class="form-control"
+                                   value="@Model?.RegNumber"
+                                   placeholder="Example: DHAKA-1234"
+                                   required />
+
+                            <span class="text-danger">
+                                @Html.ValidationMessage("RegNumber")
+                            </span>
+                        </div>
+
+                        <!-- Vehicle Type -->
+                        <div class="mb-3">
+                            <label for="Type"
+                                   class="form-label fw-bold">
+                                Vehicle Type
+                            </label>
+
+                            <select name="Type"
+                                    id="Type"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">-- Select Type --</option>
+
+                                <option value="AC"
+                                        selected="@(Model?.Type == "AC")">
+                                    AC
+                                </option>
+
+                                <option value="Non-AC"
+                                        selected="@(Model?.Type == "Non-AC")">
+                                    Non-AC
+                                </option>
+
+                                <option value="Sleeper"
+                                        selected="@(Model?.Type == "Sleeper")">
+                                    Sleeper
+                                </option>
+
+                                <option value="Luxury"
+                                        selected="@(Model?.Type == "Luxury")">
+                                    Luxury
+                                </option>
+
+                            </select>
+
+                            <span class="text-danger">
+                                @Html.ValidationMessage("Type")
+                            </span>
+                        </div>
+
+                        <!-- Total Seats -->
+                        <div class="mb-4">
+                            <label for="TotalSeats"
+                                   class="form-label fw-bold">
+                                Total Seats
+                            </label>
+
+                            <input name="TotalSeats"
+                                   id="TotalSeats"
+                                   type="number"
+                                   class="form-control"
+                                   value="@Model?.TotalSeats"
+                                   min="1"
+                                   placeholder="Example: 40"
+                                   required />
+
+                            <span class="text-danger">
+                                @Html.ValidationMessage("TotalSeats")
+                            </span>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit"
+                                    class="btn btn-primary px-4">
+                                Save Vehicle
+                            </button>
+
+                            <a href="@Url.Action("Index", "Vehicles", new { area = "Admin" })"
+                               class="btn btn-outline-secondary px-4">
+                                Cancel
+                            </a>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

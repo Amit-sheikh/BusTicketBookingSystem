@@ -1,0 +1,309 @@
+@model BusTicketBookingSystem.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container-fluid mt-4">
+
+    <!-- Dashboard Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h1 class="fw-bold mb-1">
+                Admin Dashboard
+            </h1>
+
+            <p class="text-muted mb-0">
+                Welcome to the Bus Ticket Booking System administration panel.
+            </p>
+        </div>
+
+        <span class="badge bg-success fs-6 p-2">
+            System Active
+        </span>
+
+    </div>
+
+
+    <!-- Statistics Cards -->
+    <div class="row g-4">
+
+        <!-- Total Vehicles -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    <p class="text-muted mb-2">
+                        Total Vehicles
+                    </p>
+
+                    <h2 class="fw-bold mb-0">
+                        @Model.TotalVehicles
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Total Routes -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    <p class="text-muted mb-2">
+                        Total Routes
+                    </p>
+
+                    <h2 class="fw-bold mb-0">
+                        @Model.TotalRoutes
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Total Schedules -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    <p class="text-muted mb-2">
+                        Total Schedules
+                    </p>
+
+                    <h2 class="fw-bold mb-0">
+                        @Model.TotalSchedules
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Total Bookings -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    <p class="text-muted mb-2">
+                        Total Bookings
+                    </p>
+
+                    <h2 class="fw-bold mb-0">
+                        @Model.TotalBookings
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Total Customers -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    <p class="text-muted mb-2">
+                        Total Customers
+                    </p>
+
+                    <h2 class="fw-bold mb-0">
+                        @Model.TotalCustomers
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Total Revenue -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    <p class="text-muted mb-2">
+                        Total Revenue
+                    </p>
+
+                    <h2 class="fw-bold text-success mb-0">
+                        @Model.TotalRevenue.ToString("N2") BDT
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Quick Management -->
+    <div class="card border-0 shadow-sm mt-4">
+
+        <div class="card-body p-4">
+
+            <h4 class="fw-bold mb-4">
+                Quick Management
+            </h4>
+
+            <div class="row g-3">
+
+                <!-- Manage Vehicles -->
+                <div class="col-lg col-md-6">
+
+                    <a asp-area="Admin"
+                       asp-controller="Vehicles"
+                       asp-action="Index"
+                       class="btn btn-primary w-100 py-2">
+
+                        Manage Vehicles
+
+                    </a>
+
+                </div>
+
+
+                <!-- Manage Routes -->
+                <div class="col-lg col-md-6">
+
+                    <a asp-area="Admin"
+                       asp-controller="Routes"
+                       asp-action="Index"
+                       class="btn btn-success w-100 py-2">
+
+                        Manage Routes
+
+                    </a>
+
+                </div>
+
+
+                <!-- Manage Seats -->
+                <div class="col-lg col-md-6">
+
+                    <a asp-area="Admin"
+                       asp-controller="Seats"
+                       asp-action="Index"
+                       class="btn btn-info w-100 py-2 text-white">
+
+                        Manage Seats
+
+                    </a>
+
+                </div>
+
+
+                <!-- Manage Schedules -->
+                <div class="col-lg col-md-6">
+
+                    <a asp-area="Admin"
+                       asp-controller="Schedules"
+                       asp-action="Index"
+                       class="btn btn-warning w-100 py-2">
+
+                        Manage Schedules
+
+                    </a>
+
+                </div>
+
+
+                <!-- Manage Bookings -->
+                <div class="col-lg col-md-6">
+
+                    <a asp-area="Admin"
+                       asp-controller="Bookings"
+                       asp-action="Index"
+                       class="btn btn-dark w-100 py-2">
+
+                        Manage Bookings
+
+                    </a>
+
+                </div>
+
+
+                <!-- Manage Payments -->
+                <div class="col-lg col-md-6">
+
+                    <a asp-area="Admin"
+                       asp-controller="Payments"
+                       asp-action="Index"
+                       class="btn btn-danger w-100 py-2">
+
+                        Manage Payments
+
+                    </a>
+
+                </div>
+
+
+                <!-- Manage Tickets -->
+                <div class="col-lg col-md-6">
+
+                    <a asp-area="Admin"
+                       asp-controller="Tickets"
+                       asp-action="Index"
+                       class="btn btn-secondary w-100 py-2">
+
+                        Manage Tickets
+
+                    </a>
+
+                </div>
+
+
+                <!-- Manage Operators -->
+                <div class="col-lg col-md-6">
+
+                    <a asp-area="Admin"
+                       asp-controller="OperatorAssignments"
+                       asp-action="Index"
+                       class="btn btn-dark w-100 py-2">
+
+                        Manage Operators
+
+                    </a>
+
+                </div>
+
+
+                <!-- Reports & Search -->
+                <div class="col-lg col-md-6">
+
+                    <a asp-area="Admin"
+                       asp-controller="Reports"
+                       asp-action="Index"
+                       class="btn w-100 py-2 reports-btn">
+
+                        Reports & Search
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Reports Button Styling -->
+<style>
+    .reports-btn {
+        background: #6f42c1;
+        color: white;
+        border: none;
+        font-weight: 600;
+    }
+
+        .reports-btn:hover {
+            background: #59339d;
+            color: white;
+        }
+</style>

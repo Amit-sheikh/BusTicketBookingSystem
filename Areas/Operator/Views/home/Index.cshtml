@@ -1,0 +1,703 @@
+@using BusTicketBookingSystem.Models.NewFolder
+@model IEnumerable<OperatorAssignment>
+
+@{
+    ViewData["Title"] = "Operator Dashboard";
+}
+
+<div class="container py-5">
+
+    <!-- ===================================================== -->
+    <!-- HEADER -->
+    <!-- ===================================================== -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h1 class="fw-bold mb-1">
+                Operator Dashboard
+            </h1>
+
+            <p class="text-muted mb-0">
+                Welcome back, @User.Identity?.Name
+            </p>
+        </div>
+
+        <span class="badge bg-success px-3 py-2">
+            ● Operator Account
+        </span>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- SUCCESS MESSAGE -->
+    <!-- ===================================================== -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            <strong>Success!</strong>
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- ===================================================== -->
+    <!-- ERROR MESSAGE -->
+    <!-- ===================================================== -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            <strong>Error!</strong>
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- ===================================================== -->
+    <!-- STATISTICS -->
+    <!-- ===================================================== -->
+
+    <div class="row g-4 mb-4">
+
+        <!-- TOTAL ASSIGNED -->
+
+        <div class="col-md-4">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+
+                            <p class="text-muted mb-2">
+                                Total Assigned Trips
+                            </p>
+
+                            <h2 class="fw-bold mb-0">
+                                @ViewBag.TotalTrips
+                            </h2>
+
+                        </div>
+
+                        <div style="font-size:40px;">
+                            🚌
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ACTIVE / UPCOMING -->
+
+        <div class="col-md-4">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+
+                            <p class="text-muted mb-2">
+                                Active / Upcoming Trips
+                            </p>
+
+                            <h2 class="fw-bold text-primary mb-0">
+                                @ViewBag.UpcomingTrips
+                            </h2>
+
+                        </div>
+
+                        <div style="font-size:40px;">
+                            ⏱️
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- COMPLETED -->
+
+        <div class="col-md-4">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+
+                            <p class="text-muted mb-2">
+                                Completed Trips
+                            </p>
+
+                            <h2 class="fw-bold text-success mb-0">
+                                @ViewBag.CompletedTrips
+                            </h2>
+
+                        </div>
+
+                        <div style="font-size:40px;">
+                            ✅
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- ===================================================== -->
+    <!-- ASSIGNED TRIPS -->
+    <!-- ===================================================== -->
+
+    <div class="card border-0 shadow-sm">
+
+        <!-- CARD HEADER -->
+
+        <div class="card-body p-4 border-bottom">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <h3 class="fw-bold mb-1">
+                        My Assigned Trips
+                    </h3>
+
+                    <p class="text-muted mb-0">
+                        Trips assigned to you by the administrator.
+                    </p>
+
+                </div>
+
+                <span class="badge bg-primary rounded-pill px-3 py-2">
+                    @Model.Count() Trips
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- TABLE -->
+        <!-- ================================================= -->
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+
+                    <tr>
+
+                        <th class="ps-4">
+                            #
+                        </th>
+
+                        <th>
+                            Bus
+                        </th>
+
+                        <th>
+                            Route
+                        </th>
+
+                        <th>
+                            Departure
+                        </th>
+
+                        <th>
+                            Arrival
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                        <th class="text-center">
+                            Action
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @if (!Model.Any())
+                    {
+                        <tr>
+
+                            <td colspan="7"
+                                class="text-center py-5">
+
+                                <div style="font-size:45px;">
+                                    🚌
+                                </div>
+
+                                <h5 class="mt-3">
+                                    No Assigned Trips
+                                </h5>
+
+                                <p class="text-muted mb-0">
+                                    No trips have been assigned to you yet.
+                                </p>
+
+                            </td>
+
+                        </tr>
+                    }
+                    else
+                    {
+                        var number = 1;
+
+                        foreach (var item in Model)
+                        {
+                            var status =
+                            string.IsNullOrWhiteSpace(item.TripStatus)
+                            ? "Assigned"
+                            : item.TripStatus.Trim();
+
+                            <tr>
+
+                                <!-- ================================================= -->
+                                <!-- NUMBER -->
+                                <!-- ================================================= -->
+
+                                <td class="ps-4 fw-semibold">
+                                    @number
+                                </td>
+
+
+                                <!-- ================================================= -->
+                                <!-- BUS -->
+                                <!-- ================================================= -->
+
+                                <td>
+
+                                    @if (item.Schedule?.Vehicle != null)
+                                    {
+                                        <div class="fw-semibold">
+                                            @item.Schedule.Vehicle.CompanyName
+                                        </div>
+
+                                        <small class="text-muted">
+                                            @item.Schedule.Vehicle.RegNumber
+                                        </small>
+
+                                        <br />
+
+                                        <small class="text-muted">
+                                            @item.Schedule.Vehicle.Type
+                                        </small>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            Vehicle not found
+                                        </span>
+                                    }
+
+                                </td>
+
+
+                                <!-- ================================================= -->
+                                <!-- ROUTE -->
+                                <!-- ================================================= -->
+
+                                <td>
+
+                                    @if (item.Schedule?.Route != null)
+                                    {
+                                        <div class="fw-semibold">
+
+                                            @item.Schedule.Route.OriginLocation
+
+                                            <span class="text-primary mx-1">
+                                                →
+                                            </span>
+
+                                            @item.Schedule.Route.DestinationLocation
+
+                                        </div>
+
+                                        <small class="text-muted">
+
+                                            @item.Schedule.Route.OriginDistrict
+
+                                            <span class="mx-1">
+                                                →
+                                            </span>
+
+                                            @item.Schedule.Route.DestinationDistrict
+
+                                        </small>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            Route not found
+                                        </span>
+                                    }
+
+                                </td>
+
+
+                                <!-- ================================================= -->
+                                <!-- DEPARTURE -->
+                                <!-- ================================================= -->
+
+                                <td>
+
+                                    @if (item.Schedule != null)
+                                    {
+                                        <div class="fw-semibold">
+                                            @item.Schedule.DepartureTime.ToString("dd MMM yyyy")
+                                        </div>
+
+                                        <small class="text-muted">
+                                            @item.Schedule.DepartureTime.ToString("hh:mm tt")
+                                        </small>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            N/A
+                                        </span>
+                                    }
+
+                                </td>
+
+
+                                <!-- ================================================= -->
+                                <!-- ARRIVAL -->
+                                <!-- ================================================= -->
+
+                                <td>
+
+                                    @if (item.Schedule != null)
+                                    {
+                                        <div class="fw-semibold">
+                                            @item.Schedule.ArrivalTime.ToString("dd MMM yyyy")
+                                        </div>
+
+                                        <small class="text-muted">
+                                            @item.Schedule.ArrivalTime.ToString("hh:mm tt")
+                                        </small>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            N/A
+                                        </span>
+                                    }
+
+                                </td>
+
+
+                                <!-- ================================================= -->
+                                <!-- STATUS -->
+                                <!-- ================================================= -->
+
+                                <td>
+
+                                    @if (status.Equals(
+                                                                "Assigned",
+                                                                StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="badge rounded-pill bg-warning text-dark px-3 py-2">
+                                            🟡 Assigned
+                                        </span>
+                                    }
+                                    else if (status.Equals(
+                                    "Started",
+                                    StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="badge rounded-pill bg-info text-dark px-3 py-2">
+                                            🟢 Started
+                                        </span>
+                                    }
+                                    else if (status.Equals(
+                                    "Running",
+                                    StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="badge rounded-pill bg-primary px-3 py-2">
+                                            🚌 Running
+                                        </span>
+                                    }
+                                    else if (status.Equals(
+                                    "Completed",
+                                    StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="badge rounded-pill bg-success px-3 py-2">
+                                            ✓ Completed
+                                        </span>
+                                    }
+                                    else if (status.Equals(
+                                    "Cancelled",
+                                    StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="badge rounded-pill bg-danger px-3 py-2">
+                                            ✕ Cancelled
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge rounded-pill bg-secondary px-3 py-2">
+                                            @status
+                                        </span>
+                                    }
+
+                                </td>
+
+
+                                <!-- ================================================= -->
+                                <!-- ACTION -->
+                                <!-- ================================================= -->
+
+                                <td>
+
+                                    <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+
+
+                                        <!-- ================================================= -->
+                                        <!-- PASSENGER LIST -->
+                                        <!-- ================================================= -->
+                                        @if (item.Schedule != null)
+                                        {
+                                            <a asp-area="Operator"
+                                               asp-controller="Home"
+                                               asp-action="PassengerList"
+                                               asp-route-id="@item.ScheduleId"
+                                               class="btn btn-outline-primary btn-sm px-3">
+
+                                                👥 Passenger List
+
+                                            </a>
+                                        }
+
+
+                                        <!-- ================================================= -->
+                                        <!-- ASSIGNED -->
+                                        <!-- ================================================= -->
+                                        @if (status.Equals(
+                                                                        "Assigned",
+                                                                        StringComparison.OrdinalIgnoreCase))
+                                        {
+
+                                            <!-- START TRIP -->
+
+                                            <form asp-area="Operator"
+                                                  asp-controller="Home"
+                                                  asp-action="UpdateStatus"
+                                                  method="post"
+                                                  class="d-inline">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@item.OperatorAssignmentId" />
+
+                                                <input type="hidden"
+                                                       name="status"
+                                                       value="Started" />
+
+                                                <button type="submit"
+                                                        class="btn btn-primary btn-sm px-3">
+
+                                                    ▶ Start Trip
+
+                                                </button>
+
+                                            </form>
+
+
+                                            <!-- CANCEL -->
+
+                                            <form asp-area="Operator"
+                                                  asp-controller="Home"
+                                                  asp-action="UpdateStatus"
+                                                  method="post"
+                                                  class="d-inline">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@item.OperatorAssignmentId" />
+
+                                                <input type="hidden"
+                                                       name="status"
+                                                       value="Cancelled" />
+
+                                                <button type="submit"
+                                                        class="btn btn-outline-danger btn-sm px-3"
+                                                        onclick="return confirm('Are you sure you want to cancel this trip?');">
+
+                                                    Cancel
+
+                                                </button>
+
+                                            </form>
+
+                                        }
+
+
+                                        <!-- ================================================= -->
+                                        <!-- STARTED -->
+                                        <!-- ================================================= -->
+                                        @if (status.Equals(
+                                                                        "Started",
+                                                                        StringComparison.OrdinalIgnoreCase))
+                                        {
+
+                                            <form asp-area="Operator"
+                                                  asp-controller="Home"
+                                                  asp-action="UpdateStatus"
+                                                  method="post"
+                                                  class="d-inline">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@item.OperatorAssignmentId" />
+
+                                                <input type="hidden"
+                                                       name="status"
+                                                       value="Running" />
+
+                                                <button type="submit"
+                                                        class="btn btn-info btn-sm px-3">
+
+                                                    🚌 Start Running
+
+                                                </button>
+
+                                            </form>
+
+                                        }
+
+
+                                        <!-- ================================================= -->
+                                        <!-- RUNNING -->
+                                        <!-- ================================================= -->
+                                        @if (status.Equals(
+                                                                        "Running",
+                                                                        StringComparison.OrdinalIgnoreCase))
+                                        {
+
+                                            <form asp-area="Operator"
+                                                  asp-controller="Home"
+                                                  asp-action="UpdateStatus"
+                                                  method="post"
+                                                  class="d-inline">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@item.OperatorAssignmentId" />
+
+                                                <input type="hidden"
+                                                       name="status"
+                                                       value="Completed" />
+
+                                                <button type="submit"
+                                                        class="btn btn-success btn-sm px-3"
+                                                        onclick="return confirm('Mark this trip as completed?');">
+
+                                                    ✓ Complete Trip
+
+                                                </button>
+
+                                            </form>
+
+                                        }
+
+
+                                        <!-- ================================================= -->
+                                        <!-- COMPLETED -->
+                                        <!-- ================================================= -->
+                                        @if (status.Equals(
+                                                                        "Completed",
+                                                                        StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <span class="text-success fw-semibold">
+                                                ✓ Trip Completed
+                                            </span>
+                                        }
+
+
+                                        <!-- ================================================= -->
+                                        <!-- CANCELLED -->
+                                        <!-- ================================================= -->
+                                        @if (status.Equals(
+                                                                        "Cancelled",
+                                                                        StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <span class="text-danger fw-semibold">
+                                                ✕ Trip Cancelled
+                                            </span>
+                                        }
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                            number++;
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

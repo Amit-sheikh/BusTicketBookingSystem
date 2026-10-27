@@ -1,0 +1,161 @@
+@model BusTicketBookingSystem.Models.NewFolder.Route
+
+@{
+    ViewData["Title"] = "Delete Route";
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <div>
+                    <h1 class="fw-bold text-danger mb-1">
+                        Delete Route
+                    </h1>
+
+                    <p class="text-muted mb-0">
+                        Review the route information before deleting it.
+                    </p>
+                </div>
+
+                <a asp-area="Admin"
+                   asp-controller="Routes"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Back to List
+                </a>
+
+            </div>
+
+
+            <!-- Warning -->
+            <div class="alert alert-danger">
+                <strong>Warning!</strong>
+                Are you sure you want to delete this route?
+                This action cannot be undone.
+            </div>
+
+
+            <!-- Route Details Card -->
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        Route Details
+                    </h5>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="row">
+
+                        <!-- Origin -->
+                        <div class="col-md-6 mb-4">
+
+                            <label class="form-label text-muted">
+                                Origin Location
+                            </label>
+
+                            <div class="fw-bold fs-5">
+                                @Model.OriginLocation
+                            </div>
+
+                            <small class="text-muted">
+                                District: @Model.OriginDistrict
+                            </small>
+
+                        </div>
+
+
+                        <!-- Destination -->
+                        <div class="col-md-6 mb-4">
+
+                            <label class="form-label text-muted">
+                                Destination Location
+                            </label>
+
+                            <div class="fw-bold fs-5">
+                                @Model.DestinationLocation
+                            </div>
+
+                            <small class="text-muted">
+                                District: @Model.DestinationDistrict
+                            </small>
+
+                        </div>
+
+
+                        <!-- Fare -->
+                        <div class="col-md-6">
+
+                            <label class="form-label text-muted">
+                                Base Fare
+                            </label>
+
+                            <div class="fw-bold fs-4 text-success">
+                                ৳@Model.BaseFare.ToString("N2")
+                            </div>
+
+                        </div>
+
+
+                        <!-- Route ID -->
+                        <div class="col-md-6">
+
+                            <label class="form-label text-muted">
+                                Route ID
+                            </label>
+
+                            <div class="fw-bold">
+                                #@Model.RouteId
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Buttons -->
+                <div class="card-footer bg-white">
+
+                    <form asp-area="Admin"
+                          asp-controller="Routes"
+                          asp-action="Delete"
+                          method="post"
+                          class="d-inline">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="id"
+                               value="@Model.RouteId" />
+
+                        <button type="submit"
+                                class="btn btn-danger px-4">
+                            Yes, Delete Route
+                        </button>
+
+                    </form>
+
+
+                    <a asp-area="Admin"
+                       asp-controller="Routes"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary px-4 ms-2">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>

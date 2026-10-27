@@ -1,0 +1,206 @@
+@model BusTicketBookingSystem.Models.NewFolder.Schedule
+
+@{
+    ViewData["Title"] = "Delete Schedule";
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <div>
+                    <h1 class="fw-bold text-danger mb-1">
+                        Delete Schedule
+                    </h1>
+
+                    <p class="text-muted mb-0">
+                        Review the schedule information before deleting it.
+                    </p>
+                </div>
+
+                <a asp-area="Admin"
+                   asp-controller="Schedules"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Back to List
+                </a>
+
+            </div>
+
+
+            <!-- Warning -->
+            <div class="alert alert-warning" role="alert">
+
+                <strong>Warning!</strong>
+                Are you sure you want to delete this schedule?
+                This action cannot be undone.
+
+            </div>
+
+
+            <!-- Schedule Details -->
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Schedule Information
+                    </h5>
+
+
+                    <div class="row g-4">
+
+                        <!-- Schedule ID -->
+                        <div class="col-md-6">
+
+                            <label class="text-muted small">
+                                Schedule ID
+                            </label>
+
+                            <div class="fw-semibold">
+                                @Model.ScheduleId
+                            </div>
+
+                        </div>
+
+
+                        <!-- Vehicle -->
+                        <div class="col-md-6">
+
+                            <label class="text-muted small">
+                                Vehicle
+                            </label>
+
+                            <div class="fw-semibold">
+
+                                @(Model.Vehicle?.CompanyName ?? "Unknown")
+
+                                @if (Model.Vehicle != null)
+                                {
+                                    <span class="text-muted">
+                                        - @Model.Vehicle.RegNumber
+                                    </span>
+                                }
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Route -->
+                        <div class="col-md-12">
+
+                            <label class="text-muted small">
+                                Route
+                            </label>
+
+                            <div class="fw-semibold">
+
+                                @if (Model.Route != null)
+                                {
+                                    <span>
+                                        @Model.Route.OriginLocation,
+                                        @Model.Route.OriginDistrict
+                                        →
+                                        @Model.Route.DestinationLocation,
+                                        @Model.Route.DestinationDistrict
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">
+                                        Unknown Route
+                                    </span>
+                                }
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Departure -->
+                        <div class="col-md-6">
+
+                            <label class="text-muted small">
+                                Departure Time
+                            </label>
+
+                            <div class="fw-semibold">
+
+                                @Model.DepartureTime.ToString("dd MMM yyyy")
+
+                                <br />
+
+                                <small class="text-muted">
+                                    @Model.DepartureTime.ToString("hh:mm tt")
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Arrival -->
+                        <div class="col-md-6">
+
+                            <label class="text-muted small">
+                                Arrival Time
+                            </label>
+
+                            <div class="fw-semibold">
+
+                                @Model.ArrivalTime.ToString("dd MMM yyyy")
+
+                                <br />
+
+                                <small class="text-muted">
+                                    @Model.ArrivalTime.ToString("hh:mm tt")
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <hr class="my-4" />
+
+
+                    <!-- Delete Form -->
+                    <form asp-area="Admin"
+                          asp-controller="Schedules"
+                          asp-action="DeleteConfirmed"
+                          asp-route-id="@Model.ScheduleId"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <button type="submit"
+                                class="btn btn-danger px-4">
+                            Yes, Delete Schedule
+                        </button>
+
+                        <a asp-area="Admin"
+                           asp-controller="Schedules"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary px-4 ms-2">
+                            Cancel
+                        </a>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

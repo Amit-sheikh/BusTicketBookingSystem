@@ -1,0 +1,301 @@
+@model BusTicketBookingSystem.Models.NewFolder.Ticket
+
+@{
+    ViewData["Title"] = "Ticket Details";
+}
+
+<div class="container mt-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+
+        <div>
+            <h1 class="fw-bold mb-1">
+                Ticket Details
+            </h1>
+
+            <p class="text-muted mb-0">
+                View and print the bus ticket.
+            </p>
+        </div>
+
+        <div>
+            <button type="button"
+                    onclick="window.print()"
+                    class="btn btn-success px-4">
+
+                Print Ticket
+
+            </button>
+
+            <a asp-area="Admin"
+               asp-controller="Tickets"
+               asp-action="Index"
+               class="btn btn-outline-secondary ms-2">
+
+                Back to List
+
+            </a>
+        </div>
+
+    </div>
+
+
+    <!-- Printable Ticket -->
+    <div class="card border-0 shadow-sm ticket-card">
+
+        <!-- Ticket Header -->
+        <div class="card-header bg-primary text-white text-center py-4">
+
+            <h2 class="fw-bold mb-1">
+                BUS TICKET
+            </h2>
+
+            <p class="mb-0">
+                Bus Ticket Booking System
+            </p>
+
+        </div>
+
+
+        <div class="card-body p-4 p-md-5">
+
+            <!-- Ticket Code -->
+            <div class="text-center mb-4">
+
+                <p class="text-muted mb-1">
+                    Ticket Code
+                </p>
+
+                <h3 class="fw-bold">
+                    @Model.TicketCode
+                </h3>
+
+            </div>
+
+
+            <hr />
+
+
+            <div class="row g-4">
+
+                <!-- Customer -->
+                <div class="col-md-6">
+
+                    <p class="text-muted mb-1">
+                        Passenger
+                    </p>
+
+                    <h5 class="fw-bold mb-0">
+                        @(Model.Booking?.User?.FullName
+                                                ?? Model.Booking?.User?.Email
+                                                ?? "Unknown Passenger")
+                    </h5>
+
+                </div>
+
+
+                <!-- Booking ID -->
+                <div class="col-md-6">
+
+                    <p class="text-muted mb-1">
+                        Booking ID
+                    </p>
+
+                    <h5 class="fw-bold mb-0">
+                        #@Model.BookingId
+                    </h5>
+
+                </div>
+
+
+                <!-- Route -->
+                <div class="col-md-6">
+
+                    <p class="text-muted mb-1">
+                        Journey Route
+                    </p>
+
+                    <h5 class="fw-bold mb-0">
+
+                        @(Model.Booking?.Schedule?.Route?.OriginDistrict
+                                                ?? "Unknown")
+
+                        →
+
+                        @(Model.Booking?.Schedule?.Route?.DestinationDistrict
+                                                ?? "Unknown")
+
+                    </h5>
+
+                </div>
+
+
+                <!-- Seat -->
+                <div class="col-md-6">
+
+                    <p class="text-muted mb-1">
+                        Seat Number
+                    </p>
+
+                    <h5 class="fw-bold mb-0">
+
+                        @(Model.Booking?.Seat?.SeatNumber ?? "N/A")
+
+                    </h5>
+
+                </div>
+
+
+                <!-- Vehicle -->
+                <div class="col-md-6">
+
+                    <p class="text-muted mb-1">
+                        Bus / Vehicle
+                    </p>
+
+                    <h5 class="fw-bold mb-0">
+
+                        @(Model.Booking?.Schedule?.Vehicle?.CompanyName
+                                                ?? "Unknown Bus")
+
+                    </h5>
+
+                    <small class="text-muted">
+
+                        @(Model.Booking?.Schedule?.Vehicle?.RegNumber ?? "")
+
+                    </small>
+
+                </div>
+
+
+                <!-- Departure -->
+                <div class="col-md-6">
+
+                    <p class="text-muted mb-1">
+                        Departure Time
+                    </p>
+
+                    <h5 class="fw-bold mb-0">
+
+                        @(Model.Booking?.Schedule?.DepartureTime
+                                                .ToString("dd MMM yyyy, hh:mm tt"))
+
+                    </h5>
+
+                </div>
+
+
+                <!-- Arrival -->
+                <div class="col-md-6">
+
+                    <p class="text-muted mb-1">
+                        Arrival Time
+                    </p>
+
+                    <h5 class="fw-bold mb-0">
+
+                        @(Model.Booking?.Schedule?.ArrivalTime
+                                                .ToString("dd MMM yyyy, hh:mm tt"))
+
+                    </h5>
+
+                </div>
+
+
+                <!-- Amount -->
+                <div class="col-md-6">
+
+                    <p class="text-muted mb-1">
+                        Ticket Amount
+                    </p>
+
+                    <h5 class="fw-bold text-success mb-0">
+
+                        @(Model.Booking?.TotalAmount
+                                                .ToString("N2")) BDT
+
+                    </h5>
+
+                </div>
+
+
+                <!-- Issue Date -->
+                <div class="col-md-6">
+
+                    <p class="text-muted mb-1">
+                        Issue Date
+                    </p>
+
+                    <h5 class="fw-bold mb-0">
+
+                        @Model.IssueDate.ToString("dd MMM yyyy, hh:mm tt")
+
+                    </h5>
+
+                </div>
+
+            </div>
+
+
+            <hr class="my-4" />
+
+
+            <!-- Footer -->
+            <div class="text-center">
+
+                <p class="mb-1 fw-semibold">
+                    Please arrive at the boarding point at least 15 minutes before departure.
+                </p>
+
+                <small class="text-muted">
+                    Thank you for choosing our Bus Ticket Booking System.
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+
+    .ticket-card {
+        max-width: 900px;
+        margin: auto;
+    }
+
+    @@media print {
+
+        body {
+            background: white !important;
+        }
+
+        .no-print,
+        nav,
+        footer,
+        .navbar,
+        .sidebar {
+            display: none !important;
+        }
+
+        .ticket-card {
+            border: 1px solid #000 !important;
+            box-shadow: none !important;
+            max-width: 100% !important;
+        }
+
+        .container {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+    }
+
+</style>

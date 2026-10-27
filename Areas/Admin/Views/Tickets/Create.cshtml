@@ -1,0 +1,155 @@
+@model BusTicketBookingSystem.ViewModels.TicketCreateViewModel
+
+@{
+    ViewData["Title"] = "Generate Ticket";
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <div>
+                    <h1 class="fw-bold mb-1">
+                        Generate New Ticket
+                    </h1>
+
+                    <p class="text-muted mb-0">
+                        Select a booking and the system will automatically generate a unique ticket code.
+                    </p>
+                </div>
+
+                <a asp-area="Admin"
+                   asp-controller="Tickets"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+
+                    Back to List
+
+                </a>
+
+            </div>
+
+
+            <!-- Form -->
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <!-- Validation Summary -->
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3">
+                    </div>
+
+
+                    <form asp-area="Admin"
+                          asp-controller="Tickets"
+                          asp-action="Create"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+
+                        <!-- BOOKING -->
+                        <div class="mb-4">
+
+                            <label asp-for="BookingId"
+                                   class="form-label fw-semibold">
+
+                                Select Booking
+
+                            </label>
+
+                            <select asp-for="BookingId"
+                                    asp-items="Model.Bookings"
+                                    class="form-select">
+
+                                <option value="0">
+                                    -- Select Booking --
+                                </option>
+
+                            </select>
+
+                            <span asp-validation-for="BookingId"
+                                  class="text-danger">
+                            </span>
+
+                            <small class="text-muted">
+                                Only bookings without an existing ticket are shown.
+                            </small>
+
+                        </div>
+
+
+                        <!-- AUTO GENERATED TICKET CODE INFO -->
+                        <div class="alert alert-info mb-4">
+
+                            <strong>Ticket Code:</strong>
+                            The system will automatically generate a unique ticket code after you click
+                            <strong>Generate Ticket</strong>.
+
+                        </div>
+
+
+                        <!-- ISSUE DATE -->
+                        <div class="mb-4">
+
+                            <label asp-for="IssueDate"
+                                   class="form-label fw-semibold">
+
+                                Issue Date
+
+                            </label>
+
+                            <input asp-for="IssueDate"
+                                   type="datetime-local"
+                                   class="form-control"
+                                   value="@Model.IssueDate.ToString("yyyy-MM-ddTHH:mm")" />
+
+                            <span asp-validation-for="IssueDate"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+
+                        <!-- BUTTONS -->
+                        <div>
+
+                            <button type="submit"
+                                    class="btn btn-primary px-4">
+
+                                Generate Ticket
+
+                            </button>
+
+                            <a asp-area="Admin"
+                               asp-controller="Tickets"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary px-4 ms-2">
+
+                                Cancel
+
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

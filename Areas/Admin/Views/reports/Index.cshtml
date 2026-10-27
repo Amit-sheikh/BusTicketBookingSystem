@@ -1,0 +1,985 @@
+﻿@model IEnumerable<BusTicketBookingSystem.Models.NewFolder.Booking>
+
+@{
+    ViewData["Title"] = "Admin Reports & Search";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+
+    .report-page {
+        padding: 25px;
+    }
+
+    .report-header {
+        margin-bottom: 25px;
+    }
+
+        .report-header h2 {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .report-header p {
+            color: #6c757d;
+            margin: 0;
+        }
+
+    .search-card,
+    .table-card,
+    .summary-card {
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(0,0,0,.08);
+    }
+
+    .search-card {
+        padding: 22px;
+        margin-bottom: 25px;
+    }
+
+        .search-card h5,
+        .table-card h5 {
+            font-weight: 700;
+        }
+
+    .form-label {
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 42px;
+        border-radius: 8px;
+    }
+
+    .btn {
+        border-radius: 8px;
+    }
+
+    .summary-card {
+        padding: 20px;
+        height: 100%;
+    }
+
+    .summary-title {
+        font-size: 13px;
+        color: #6c757d;
+        margin-bottom: 5px;
+    }
+
+    .summary-number {
+        font-size: 26px;
+        font-weight: 700;
+    }
+
+    .table-card {
+        padding: 20px;
+        overflow: hidden;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+        .table thead th {
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 700;
+            vertical-align: middle;
+        }
+
+        .table tbody td {
+            white-space: nowrap;
+            vertical-align: middle;
+            font-size: 13px;
+        }
+
+    .badge-status {
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+    }
+
+    .report-actions {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .empty-report {
+        text-align: center;
+        padding: 50px 20px;
+        color: #6c757d;
+    }
+
+    .summary-card:hover {
+        transform: translateY(-2px);
+        transition: 0.2s ease;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    @@media (max-width: 768px) {
+
+        .report-page {
+            padding: 15px;
+        }
+
+        .report-actions {
+            width: 100%;
+        }
+
+            .report-actions .btn {
+                width: 100%;
+            }
+
+        .summary-number {
+            font-size: 22px;
+        }
+    }
+
+</style>
+
+
+<div class="report-page">
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="report-header">
+
+        <h2>
+            <i class="bi bi-bar-chart-line"></i>
+            Booking Reports
+        </h2>
+
+        <p>
+            Search, filter and analyze BusGo booking information.
+        </p>
+
+    </div>
+
+
+    <!-- =====================================================
+         SEARCH & FILTER
+         ===================================================== -->
+
+    <div class="search-card">
+
+        <h5 class="mb-3">
+            <i class="bi bi-search"></i>
+            Search & Filter
+        </h5>
+
+
+        <form method="get"
+              asp-area="Admin"
+              asp-controller="Reports"
+              asp-action="Index">
+
+            <div class="row g-3">
+
+                <!-- Booking ID -->
+
+                <div class="col-md-3">
+
+                    <label class="form-label">
+                        Booking ID
+                    </label>
+
+                    <input type="text"
+                           name="bookingId"
+                           value="@ViewBag.BookingId"
+                           class="form-control"
+                           placeholder="Booking ID" />
+
+                </div>
+
+
+                <!-- Ticket Code -->
+
+                <div class="col-md-3">
+
+                    <label class="form-label">
+                        Ticket Code
+                    </label>
+
+                    <input type="text"
+                           name="ticketCode"
+                           value="@ViewBag.TicketCode"
+                           class="form-control"
+                           placeholder="Ticket Code" />
+
+                </div>
+
+
+                <!-- Customer -->
+
+                <div class="col-md-3">
+
+                    <label class="form-label">
+                        Customer
+                    </label>
+
+                    <input type="text"
+                           name="customer"
+                           value="@ViewBag.Customer"
+                           class="form-control"
+                           placeholder="Name / Email" />
+
+                </div>
+
+
+                <!-- Bus -->
+
+                <div class="col-md-3">
+
+                    <label class="form-label">
+                        Bus
+                    </label>
+
+                    <input type="text"
+                           name="bus"
+                           value="@ViewBag.Bus"
+                           class="form-control"
+                           placeholder="Company / Registration" />
+
+                </div>
+
+
+                <!-- Route -->
+
+                <div class="col-md-3">
+
+                    <label class="form-label">
+                        Route
+                    </label>
+
+                    <input type="text"
+                           name="route"
+                           value="@ViewBag.Route"
+                           class="form-control"
+                           placeholder="Origin / Destination" />
+
+                </div>
+
+
+                <!-- From Date -->
+
+                <div class="col-md-3">
+
+                    <label class="form-label">
+                        From Date
+                    </label>
+
+                    <input type="date"
+                           name="fromDate"
+                           value="@ViewBag.FromDate"
+                           class="form-control" />
+
+                </div>
+
+
+                <!-- To Date -->
+
+                <div class="col-md-3">
+
+                    <label class="form-label">
+                        To Date
+                    </label>
+
+                    <input type="date"
+                           name="toDate"
+                           value="@ViewBag.ToDate"
+                           class="form-control" />
+
+                </div>
+
+
+                <!-- Payment Status -->
+
+                <div class="col-md-3">
+
+                    <label class="form-label">
+                        Payment Status
+                    </label>
+
+                    <select name="paymentStatus"
+                            class="form-select">
+
+                        <option value="All"
+                                selected="@(ViewBag.PaymentStatus?.ToString() == "All" ? "selected" : null)">
+                            All Status
+                        </option>
+
+                        <option value="Paid"
+                                selected="@(ViewBag.PaymentStatus?.ToString() == "Paid" ? "selected" : null)">
+                            Paid
+                        </option>
+
+                        <option value="Pending"
+                                selected="@(ViewBag.PaymentStatus?.ToString() == "Pending" ? "selected" : null)">
+                            Pending
+                        </option>
+
+                        <option value="Failed"
+                                selected="@(ViewBag.PaymentStatus?.ToString() == "Failed" ? "selected" : null)">
+                            Failed
+                        </option>
+
+                        <option value="Refunded"
+                                selected="@(ViewBag.PaymentStatus?.ToString() == "Refunded" ? "selected" : null)">
+                            Refunded
+                        </option>
+
+                        <option value="Cancelled"
+                                selected="@(ViewBag.PaymentStatus?.ToString() == "Cancelled" ? "selected" : null)">
+                            Cancelled
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- Search / Reset -->
+
+            <div class="mt-4 d-flex gap-2 flex-wrap">
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    <i class="bi bi-search"></i>
+                    Search
+
+                </button>
+
+
+                <a asp-area="Admin"
+                   asp-controller="Reports"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+
+                    <i class="bi bi-arrow-clockwise"></i>
+                    Reset
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- =====================================================
+         SUMMARY CARDS
+         ===================================================== -->
+
+    <div class="row g-3 mb-4">
+
+        <!-- Total Bookings -->
+
+        <div class="col-xl-2 col-md-4 col-sm-6">
+
+            <div class="summary-card">
+
+                <div class="summary-title">
+                    Total Bookings
+                </div>
+
+                <div class="summary-number">
+                    @ViewBag.TotalBookings
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Confirmed -->
+
+        <div class="col-xl-2 col-md-4 col-sm-6">
+
+            <div class="summary-card">
+
+                <div class="summary-title">
+                    Confirmed
+                </div>
+
+                <div class="summary-number text-success">
+                    @ViewBag.ConfirmedBookings
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Cancelled -->
+
+        <div class="col-xl-2 col-md-4 col-sm-6">
+
+            <div class="summary-card">
+
+                <div class="summary-title">
+                    Cancelled
+                </div>
+
+                <div class="summary-number text-danger">
+                    @ViewBag.CancelledBookings
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Pending -->
+
+        <div class="col-xl-2 col-md-4 col-sm-6">
+
+            <div class="summary-card">
+
+                <div class="summary-title">
+                    Pending
+                </div>
+
+                <div class="summary-number text-warning">
+                    @ViewBag.PendingBookings
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Revenue -->
+
+        <div class="col-xl-2 col-md-4 col-sm-6">
+
+            <div class="summary-card">
+
+                <div class="summary-title">
+                    Revenue
+                </div>
+
+                <div class="summary-number text-success">
+
+                    ৳ @(Convert.ToDecimal(
+                                        ViewBag.TotalRevenue
+                                        ).ToString("N2"))
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Total Refund -->
+
+        <div class="col-xl-2 col-md-4 col-sm-6">
+
+            <div class="summary-card">
+
+                <div class="summary-title">
+                    Total Refund
+                </div>
+
+                <div class="summary-number text-info">
+
+                    ৳ @(Convert.ToDecimal(
+                                        ViewBag.TotalRefund
+                                        ).ToString("N2"))
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         ACTION BUTTONS
+         ===================================================== -->
+
+    <div class="report-actions">
+
+        <!-- Print -->
+
+        <a asp-area="Admin"
+           asp-controller="Reports"
+           asp-action="Print"
+           asp-route-bookingId="@ViewBag.BookingId"
+           asp-route-ticketCode="@ViewBag.TicketCode"
+           asp-route-customer="@ViewBag.Customer"
+           asp-route-bus="@ViewBag.Bus"
+           asp-route-route="@ViewBag.Route"
+           asp-route-fromDate="@ViewBag.FromDate"
+           asp-route-toDate="@ViewBag.ToDate"
+           asp-route-paymentStatus="@ViewBag.PaymentStatus"
+           target="_blank"
+           class="btn btn-dark">
+
+            <i class="bi bi-printer"></i>
+            Print Report
+
+        </a>
+
+
+        <!-- CSV -->
+
+        <a asp-area="Admin"
+           asp-controller="Reports"
+           asp-action="ExportCsv"
+           asp-route-bookingId="@ViewBag.BookingId"
+           asp-route-ticketCode="@ViewBag.TicketCode"
+           asp-route-customer="@ViewBag.Customer"
+           asp-route-bus="@ViewBag.Bus"
+           asp-route-route="@ViewBag.Route"
+           asp-route-fromDate="@ViewBag.FromDate"
+           asp-route-toDate="@ViewBag.ToDate"
+           asp-route-paymentStatus="@ViewBag.PaymentStatus"
+           class="btn btn-success">
+
+            <i class="bi bi-file-earmark-spreadsheet"></i>
+            Export CSV
+
+        </a>
+
+    </div>
+
+
+    <!-- =====================================================
+         BOOKING REPORT TABLE
+         ===================================================== -->
+
+    <div class="table-card">
+
+        <h5 class="mb-3">
+
+            <i class="bi bi-table"></i>
+            Booking Report
+
+        </h5>
+
+
+        @if (Model != null && Model.Any())
+        {
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Booking
+                            </th>
+
+                            <th>
+                                Ticket
+                            </th>
+
+                            <th>
+                                Customer
+                            </th>
+
+                            <th>
+                                Bus
+                            </th>
+
+                            <th>
+                                Route
+                            </th>
+
+                            <th>
+                                Seat
+                            </th>
+
+                            <th>
+                                Date
+                            </th>
+
+                            <th>
+                                Amount
+                            </th>
+
+                            <th>
+                                Booking Status
+                            </th>
+
+                            <th>
+                                Payment
+                            </th>
+
+                            <th>
+                                Refund
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        @foreach (var booking in Model)
+                        {
+
+                            <tr>
+
+                                <!-- Booking ID -->
+
+                                <td>
+
+                                    <strong>
+                                        #@booking.BookingId
+                                    </strong>
+
+                                </td>
+
+
+                                <!-- Ticket -->
+
+                                <td>
+
+                                    @if (booking.Ticket != null)
+                                    {
+
+                                        <strong>
+                                            @booking.Ticket.TicketCode
+                                        </strong>
+
+                                    }
+                                    else
+                                    {
+
+                                        <span class="text-muted">
+                                            N/A
+                                        </span>
+
+                                    }
+
+                                </td>
+
+
+                                <!-- Customer -->
+
+                                <td>
+
+                                    @if (booking.User != null)
+                                    {
+
+                                        <strong>
+                                            @booking.User.UserName
+                                        </strong>
+
+                                        <br />
+
+                                        <small class="text-muted">
+                                            @booking.User.Email
+                                        </small>
+
+                                    }
+                                    else
+                                    {
+
+                                        <span class="text-muted">
+                                            N/A
+                                        </span>
+
+                                    }
+
+                                </td>
+
+
+                                <!-- Bus -->
+
+                                <td>
+
+                                    @if (booking.Schedule?.Vehicle != null)
+                                    {
+
+                                        <strong>
+                                            @booking.Schedule.Vehicle.CompanyName
+                                        </strong>
+
+                                        <br />
+
+                                        <small class="text-muted">
+                                            @booking.Schedule.Vehicle.RegNumber
+                                        </small>
+
+                                    }
+                                    else
+                                    {
+
+                                        <span class="text-muted">
+                                            N/A
+                                        </span>
+
+                                    }
+
+                                </td>
+
+
+                                <!-- Route -->
+
+                                <td>
+
+                                    @if (booking.Schedule?.Route != null)
+                                    {
+
+                                        @booking.Schedule.Route.OriginLocation
+
+                                        <span>
+                                            →
+                                        </span>
+
+                                        @booking.Schedule.Route.DestinationLocation
+
+                                    }
+                                    else
+                                    {
+
+                                        <span class="text-muted">
+                                            N/A
+                                        </span>
+
+                                    }
+
+                                </td>
+
+
+                                <!-- Seat -->
+
+                                <td>
+
+                                    @if (booking.Seat != null)
+                                    {
+
+                                        <strong>
+                                            @booking.Seat.SeatNumber
+                                        </strong>
+
+                                    }
+                                    else
+                                    {
+
+                                        <span class="text-muted">
+                                            N/A
+                                        </span>
+
+                                    }
+
+                                </td>
+
+
+                                <!-- Booking Date -->
+
+                                <td>
+
+                                    @booking.BookingDate.ToString("dd MMM yyyy")
+
+                                    <br />
+
+                                    <small class="text-muted">
+
+                                        @booking.BookingDate.ToString("hh:mm tt")
+
+                                    </small>
+
+                                </td>
+
+
+                                <!-- Amount -->
+
+                                <td>
+
+                                    <strong>
+                                        ৳ @(booking.TotalAmount.ToString("N2"))
+                                    </strong>
+
+                                </td>
+
+
+                                <!-- Booking Status -->
+
+                                <td>
+
+                                    @if (booking.Status == "Confirmed")
+                                    {
+
+                                        <span class="badge bg-success badge-status">
+                                            Confirmed
+                                        </span>
+
+                                    }
+                                    else if (booking.Status == "Cancelled")
+                                    {
+
+                                        <span class="badge bg-danger badge-status">
+                                            Cancelled
+                                        </span>
+
+                                    }
+                                    else if (booking.Status == "Pending")
+                                    {
+
+                                        <span class="badge bg-warning text-dark badge-status">
+                                            Pending
+                                        </span>
+
+                                    }
+                                    else
+                                    {
+
+                                        <span class="badge bg-secondary badge-status">
+                                            @booking.Status
+                                        </span>
+
+                                    }
+
+                                </td>
+
+
+                                <!-- Payment Status -->
+
+                                <td>
+
+                                    @if (booking.Payment != null)
+                                    {
+
+                                        @if (booking.Payment.Status == "Paid")
+                                        {
+
+                                            <span class="badge bg-success badge-status">
+                                                Paid
+                                            </span>
+
+                                        }
+                                        else if (booking.Payment.Status == "Refunded")
+                                        {
+
+                                            <span class="badge bg-info text-dark badge-status">
+                                                Refunded
+                                            </span>
+
+                                        }
+                                        else if (booking.Payment.Status == "Cancelled")
+                                        {
+
+                                            <span class="badge bg-danger badge-status">
+                                                Cancelled
+                                            </span>
+
+                                        }
+                                        else if (booking.Payment.Status == "Pending")
+                                        {
+
+                                            <span class="badge bg-warning text-dark badge-status">
+                                                Pending
+                                            </span>
+
+                                        }
+                                        else
+                                        {
+
+                                            <span class="badge bg-secondary badge-status">
+                                                @booking.Payment.Status
+                                            </span>
+
+                                        }
+
+                                    }
+                                    else
+                                    {
+
+                                        <span class="text-muted">
+                                            N/A
+                                        </span>
+
+                                    }
+
+                                </td>
+
+
+                                <!-- Refund Amount -->
+
+                                <td>
+
+                                    @if (booking.Payment != null &&
+                                                                booking.Payment.RefundAmount > 0)
+                                    {
+
+                                        <strong class="text-success">
+
+                                            ৳ @(booking.Payment.RefundAmount.ToString("N2"))
+
+                                        </strong>
+
+                                    }
+                                    else
+                                    {
+
+                                        <span class="text-muted">
+                                            —
+                                        </span>
+
+                                    }
+
+                                </td>
+
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        }
+        else
+        {
+
+            <!-- No Result -->
+
+            <div class="empty-report">
+
+                <i class="bi bi-inbox fs-1"></i>
+
+                <h5 class="mt-3">
+                    No bookings found
+                </h5>
+
+                <p>
+                    Try changing your search or filter criteria.
+                </p>
+
+            </div>
+
+        }
+
+    </div>
+
+</div>

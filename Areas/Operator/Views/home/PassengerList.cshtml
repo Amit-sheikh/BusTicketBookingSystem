@@ -1,0 +1,718 @@
+@using BusTicketBookingSystem.Models
+@using BusTicketBookingSystem.Models.NewFolder
+@model IEnumerable<Booking>
+
+@{
+    ViewData["Title"] = "Passenger List";
+
+    var assignment = ViewBag.Assignment as OperatorAssignment;
+    var schedule = assignment?.Schedule;
+    var passengers = Model?.ToList() ?? new List<Booking>();
+
+    var totalPassengers = passengers.Count;
+
+    var confirmedPassengers = passengers.Count(p =>
+        string.Equals(
+            p.Status,
+            "Confirmed",
+            StringComparison.OrdinalIgnoreCase));
+
+    var pendingPassengers = passengers.Count(p =>
+        string.Equals(
+            p.Status,
+            "Pending",
+            StringComparison.OrdinalIgnoreCase));
+
+    var totalFare = passengers.Sum(p => p.TotalAmount);
+
+    var row = 1;
+}
+
+
+<div class="container py-5">
+
+    <!-- ===================================================== -->
+    <!-- HEADER -->
+    <!-- ===================================================== -->
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+
+            <div class="d-flex align-items-center gap-2 mb-2">
+
+                <a asp-area="Operator"
+                   asp-controller="Home"
+                   asp-action="Index"
+                   class="btn btn-sm btn-outline-secondary">
+                    ← Back
+                </a>
+
+                <span class="badge bg-primary-subtle text-primary">
+                    Operator
+                </span>
+
+            </div>
+
+
+            <h1 class="fw-bold mb-1">
+                Passenger List
+            </h1>
+
+
+            <p class="text-muted mb-0">
+                Passenger manifest for your assigned trip.
+            </p>
+
+        </div>
+
+
+        <button type="button"
+                class="btn btn-dark"
+                onclick="window.print()">
+
+            🖨 Print List
+
+        </button>
+
+    </div>
+
+
+
+    <!-- ===================================================== -->
+    <!-- TRIP INFORMATION -->
+    <!-- ===================================================== -->
+    @if (schedule != null)
+    {
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-body p-4">
+
+                <div class="row g-4">
+
+
+                    <!-- ROUTE -->
+
+                    <div class="col-lg-4">
+
+                        <div class="small text-muted mb-1">
+                            Route
+                        </div>
+
+
+                        <div class="fw-bold fs-5">
+
+                            @(schedule.Route?.OriginLocation ?? "N/A")
+
+                            <span class="text-primary mx-1">
+                                →
+                            </span>
+
+                            @(schedule.Route?.DestinationLocation ?? "N/A")
+
+                        </div>
+
+
+                        <div class="text-muted small mt-1">
+
+                            @(schedule.Route?.OriginDistrict ?? "N/A")
+
+                            →
+
+                            @(schedule.Route?.DestinationDistrict ?? "N/A")
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- BUS -->
+
+                    <div class="col-lg-3">
+
+                        <div class="small text-muted mb-1">
+                            Bus
+                        </div>
+
+
+                        <div class="fw-bold">
+
+                            @(schedule.Vehicle?.CompanyName ?? "N/A")
+
+                        </div>
+
+
+                        <div class="text-muted small">
+
+                            @(schedule.Vehicle?.RegNumber ?? "N/A")
+
+                            ·
+
+                            @(schedule.Vehicle?.Type ?? "N/A")
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- DEPARTURE -->
+
+                    <div class="col-lg-2">
+
+                        <div class="small text-muted mb-1">
+                            Departure
+                        </div>
+
+
+                        <div class="fw-bold">
+
+                            @schedule.DepartureTime.ToString("dd MMM yyyy")
+
+                        </div>
+
+
+                        <div class="text-muted small">
+
+                            @schedule.DepartureTime.ToString("hh:mm tt")
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- ARRIVAL -->
+
+                    <div class="col-lg-3">
+
+                        <div class="small text-muted mb-1">
+                            Arrival
+                        </div>
+
+
+                        <div class="fw-bold">
+
+                            @schedule.ArrivalTime.ToString("dd MMM yyyy")
+
+                        </div>
+
+
+                        <div class="text-muted small">
+
+                            @schedule.ArrivalTime.ToString("hh:mm tt")
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+
+
+    <!-- ===================================================== -->
+    <!-- STATISTICS -->
+    <!-- ===================================================== -->
+
+    <div class="row g-3 mb-4">
+
+
+        <!-- TOTAL PASSENGERS -->
+
+        <div class="col-md-4">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <div class="text-muted small">
+                        Total Passengers
+                    </div>
+
+
+                    <div class="fs-2 fw-bold">
+
+                        @totalPassengers
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- CONFIRMED -->
+
+        <div class="col-md-4">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <div class="text-muted small">
+                        Confirmed
+                    </div>
+
+
+                    <div class="fs-2 fw-bold text-success">
+
+                        @confirmedPassengers
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- TOTAL FARE -->
+
+        <div class="col-md-4">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <div class="text-muted small">
+                        Total Fare
+                    </div>
+
+
+                    <div class="fs-2 fw-bold">
+
+                        ৳ @totalFare.ToString("N2")
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- ===================================================== -->
+    <!-- PASSENGER TABLE -->
+    <!-- ===================================================== -->
+
+    <div class="card border-0 shadow-sm">
+
+
+        <!-- TABLE HEADER -->
+
+        <div class="card-body p-4 border-bottom">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <h3 class="fw-bold mb-1">
+                        Passenger Manifest
+                    </h3>
+
+
+                    <p class="text-muted mb-0">
+                        Active bookings for this trip.
+                    </p>
+
+                </div>
+
+
+                <span class="badge bg-primary rounded-pill px-3 py-2">
+
+                    @totalPassengers Passengers
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- TABLE -->
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+
+                <!-- TABLE HEAD -->
+
+                <thead class="table-light">
+
+                    <tr>
+
+                        <th class="ps-4">
+                            #
+                        </th>
+
+                        <th>
+                            Passenger
+                        </th>
+
+                        <th>
+                            Contact
+                        </th>
+
+                        <th>
+                            Seat
+                        </th>
+
+                        <th>
+                            Booking ID
+                        </th>
+
+                        <th>
+                            Fare
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                        <th>
+                            Booked
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+
+                <!-- TABLE BODY -->
+
+                <tbody>
+
+
+                    <!-- NO PASSENGERS -->
+                    @if (passengers.Count == 0)
+                    {
+                        <tr>
+
+                            <td colspan="8"
+                                class="text-center py-5">
+
+
+                                <div style="font-size:48px;">
+                                    👥
+                                </div>
+
+
+                                <h5 class="fw-bold mt-3">
+                                    No Passengers Yet
+                                </h5>
+
+
+                                <p class="text-muted mb-0">
+                                    No active bookings were found for this trip.
+                                </p>
+
+
+                            </td>
+
+                        </tr>
+                    }
+
+
+
+                    <!-- PASSENGERS -->
+                    @foreach (var booking in passengers)
+                    {
+                        var passengerName = booking.User?.FullName;
+
+                        if (string.IsNullOrWhiteSpace(passengerName))
+                        {
+                            passengerName =
+                            booking.User?.UserName
+                            ?? booking.User?.Email
+                            ?? "Passenger";
+                        }
+
+
+                        <tr>
+
+
+                            <!-- NUMBER -->
+
+                            <td class="ps-4 fw-semibold">
+
+                                @row
+
+                            </td>
+
+
+
+                            <!-- PASSENGER -->
+
+                            <td>
+
+                                <div class="fw-semibold">
+
+                                    @passengerName
+
+                                </div>
+
+
+                                @if (!string.IsNullOrWhiteSpace(
+                                                            booking.User?.Email))
+                                {
+                                    <small class="text-muted">
+
+                                        @booking.User.Email
+
+                                    </small>
+                                }
+
+                            </td>
+
+
+
+                            <!-- ================================================= -->
+                            <!-- CONTACT -->
+                            <!-- ================================================= -->
+
+                            <td>
+
+                                @if (!string.IsNullOrWhiteSpace(
+                                                            booking.User?.PhoneNumber))
+                                {
+                                    <!-- PHONE AVAILABLE -->
+
+                                    <div class="fw-semibold">
+
+                                        @booking.User.PhoneNumber
+
+                                    </div>
+
+
+                                    @if (!string.IsNullOrWhiteSpace(
+                                                                booking.User?.Email))
+                                    {
+                                        <small class="text-muted">
+
+                                            @booking.User.Email
+
+                                        </small>
+                                    }
+                                }
+
+                                else if (!string.IsNullOrWhiteSpace(
+                                booking.User?.Email))
+                                {
+                                    <!-- PHONE NOT AVAILABLE -->
+                                    <!-- SHOW EMAIL -->
+
+                                    <div>
+
+                                        @booking.User.Email
+
+                                    </div>
+                                }
+
+                                else
+                                {
+                                    <!-- NO CONTACT -->
+
+                                    <span class="text-muted">
+
+                                        Not provided
+
+                                    </span>
+                                }
+
+                            </td>
+
+
+
+                            <!-- SEAT -->
+
+                            <td>
+
+                                @if (booking.Seat != null)
+                                {
+                                    <span class="badge bg-light text-dark border px-3 py-2">
+
+                                        @booking.Seat.SeatNumber
+
+                                    </span>
+                                }
+
+                                else
+                                {
+                                    <span class="text-muted">
+
+                                        —
+
+                                    </span>
+                                }
+
+                            </td>
+
+
+
+                            <!-- BOOKING ID -->
+
+                            <td>
+
+                                <span class="fw-semibold">
+
+                                    #@booking.BookingId
+
+                                </span>
+
+                            </td>
+
+
+
+                            <!-- FARE -->
+
+                            <td>
+
+                                <span class="fw-semibold">
+
+                                    ৳ @booking.TotalAmount.ToString("N2")
+
+                                </span>
+
+                            </td>
+
+
+
+                            <!-- STATUS -->
+
+                            <td>
+
+                                @if (string.Equals(
+                                                            booking.Status,
+                                                            "Confirmed",
+                                                            StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <span class="badge bg-success rounded-pill px-3 py-2">
+
+                                        ✓ Confirmed
+
+                                    </span>
+                                }
+
+                                else if (string.Equals(
+                                booking.Status,
+                                "Pending",
+                                StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
+
+                                        Pending
+
+                                    </span>
+                                }
+
+                                else
+                                {
+                                    <span class="badge bg-secondary rounded-pill px-3 py-2">
+
+                                        @booking.Status
+
+                                    </span>
+                                }
+
+                            </td>
+
+
+
+                            <!-- BOOKED -->
+
+                            <td>
+
+                                <small class="text-muted">
+
+                                    @booking.BookingDate.ToString("dd MMM yyyy")
+
+                                </small>
+
+
+                                <br />
+
+
+                                <small class="text-muted">
+
+                                    @booking.BookingDate.ToString("hh:mm tt")
+
+                                </small>
+
+                            </td>
+
+
+                        </tr>
+
+
+                        row++;
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ===================================================== -->
+<!-- PRINT CSS -->
+<!-- ===================================================== -->
+
+<style>
+
+    @@media print {
+
+        .site-header,
+        .site-footer,
+        .btn,
+        nav {
+            display: none !important;
+        }
+
+
+        body {
+            background: white !important;
+        }
+
+
+        .container {
+            max-width: 100% !important;
+            width: 100% !important;
+        }
+
+
+        .card {
+            box-shadow: none !important;
+            border: 1px solid #ddd !important;
+        }
+
+
+        table {
+            font-size: 12px;
+        }
+    }
+</style>

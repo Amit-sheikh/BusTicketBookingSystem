@@ -1,0 +1,201 @@
+@model IEnumerable<BusTicketBookingSystem.Models.Seat>
+
+@{
+    ViewData["Title"] = "Seat Management";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h1 class="fw-bold mb-1">Seat Management</h1>
+
+            <p class="text-muted mb-0">
+                Manage all seats for your vehicles.
+            </p>
+        </div>
+
+        <a asp-area="Admin"
+           asp-controller="Seats"
+           asp-action="Create"
+           class="btn btn-primary px-4">
+            + Add New Seat
+        </a>
+
+    </div>
+
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+
+        </div>
+    }
+
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+
+        </div>
+    }
+
+
+    <div class="card border-0 shadow-sm">
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="card-body text-center py-5">
+
+                <h3 class="fw-bold">
+                    No Seats Found
+                </h3>
+
+                <p class="text-muted">
+                    Start by adding the first seat for a vehicle.
+                </p>
+
+                <a asp-area="Admin"
+                   asp-controller="Seats"
+                   asp-action="Create"
+                   class="btn btn-primary px-4">
+                    Add First Seat
+                </a>
+
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+
+                <table class="table table-hover mb-0">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Seat ID</th>
+                            <th>Seat Number</th>
+                            <th>Vehicle</th>
+                            <th>Seat Type</th>
+                            <th>Status</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <!-- Seat ID -->
+                                <td>
+                                    @item.SeatId
+                                </td>
+
+
+                                <!-- Seat Number -->
+                                <td class="fw-semibold">
+                                    @item.SeatNumber
+                                </td>
+
+
+                                <!-- Vehicle + Vehicle ID -->
+                                <td>
+
+                                    <strong>
+                                        @(item.Vehicle?.CompanyName ?? "Unknown")
+                                    </strong>
+
+                                    <br />
+
+                                    <small class="text-muted">
+                                        @(item.Vehicle?.RegNumber ?? "No Registration")
+                                    </small>
+
+                                    <br />
+
+                                    <small class="text-primary fw-semibold">
+                                        Vehicle ID: @item.VehicleId
+                                    </small>
+
+                                </td>
+
+
+                                <!-- Seat Type -->
+                                <td>
+                                    @item.SeatType
+                                </td>
+
+
+                                <!-- Status -->
+                                <td>
+
+                                    @if (item.IsBooked)
+                                    {
+                                        <span class="badge bg-danger">
+                                            Booked
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">
+                                            Available
+                                        </span>
+                                    }
+
+                                </td>
+
+
+                                <!-- Actions -->
+                                <td class="text-center">
+
+                                    <a asp-area="Admin"
+                                       asp-controller="Seats"
+                                       asp-action="Edit"
+                                       asp-route-id="@item.SeatId"
+                                       class="btn btn-sm btn-warning">
+                                        Edit
+                                    </a>
+
+                                    <a asp-area="Admin"
+                                       asp-controller="Seats"
+                                       asp-action="Delete"
+                                       asp-route-id="@item.SeatId"
+                                       class="btn btn-sm btn-danger ms-1">
+                                        Delete
+                                    </a>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</div>

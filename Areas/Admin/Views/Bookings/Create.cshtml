@@ -1,0 +1,342 @@
+@using BusTicketBookingSystem.Models.NewFolder
+
+@{
+    ViewData["Title"] = "Select Your Seat";
+
+    var schedule = ViewBag.Schedule as Schedule;
+    var seats = ViewBag.AvailableSeats as List<Seat>;
+}
+
+<div class="container py-5">
+
+    @if (schedule == null)
+    {
+        <div class="alert alert-danger">
+            Bus schedule information was not found.
+        </div>
+    }
+    else
+    {
+        <!-- =========================
+             PAGE HEADER
+        ========================== -->
+
+        <div class="text-center mb-5">
+
+            <p class="text-primary fw-bold mb-2"
+               style="letter-spacing: 2px; font-size: 12px;">
+                SEAT SELECTION
+            </p>
+
+            <h2 class="fw-bold">
+                Choose Your Preferred Seat
+            </h2>
+
+            <p class="text-muted">
+                Select an available seat to continue with your booking.
+            </p>
+
+        </div>
+
+
+        <!-- =========================
+             ERROR MESSAGE
+        ========================== -->
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show"
+                 role="alert">
+
+                @TempData["Error"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+            </div>
+        }
+
+
+        <!-- =========================
+             SUCCESS MESSAGE
+        ========================== -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show"
+                 role="alert">
+
+                @TempData["Success"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+            </div>
+        }
+
+
+        <div class="row g-4">
+
+            <!-- =========================
+                 BUS INFORMATION
+            ========================== -->
+
+            <div class="col-lg-4">
+
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+
+                    <div class="card-body p-4">
+
+                        <div class="text-center mb-4">
+
+                            <div class="fs-1 mb-2">
+                                🚌
+                            </div>
+
+                            <h4 class="fw-bold mb-1">
+                                @(schedule.Vehicle?.CompanyName ?? "Bus")
+                            </h4>
+
+                            <p class="text-muted mb-0">
+                                @(schedule.Vehicle?.RegNumber ?? "N/A")
+                            </p>
+
+                        </div>
+
+
+                        <hr />
+
+
+                        <!-- ROUTE -->
+
+                        <div class="mb-4">
+
+                            <small class="text-muted fw-bold"
+                                   style="letter-spacing: 1px;">
+                                JOURNEY ROUTE
+                            </small>
+
+                            <div class="mt-2">
+
+                                <div class="fw-bold fs-5">
+                                    @(schedule.Route?.OriginDistrict ?? "N/A")
+                                </div>
+
+                                <div class="text-primary my-2">
+                                    ↓
+                                </div>
+
+                                <div class="fw-bold fs-5">
+                                    @(schedule.Route?.DestinationDistrict ?? "N/A")
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- TIME -->
+
+                        <div class="row">
+
+                            <div class="col-6">
+
+                                <small class="text-muted fw-bold">
+                                    DEPARTURE
+                                </small>
+
+                                <p class="fw-bold mb-0">
+                                    @schedule.DepartureTime.ToString("hh:mm tt")
+                                </p>
+
+                                <small class="text-muted">
+                                    @schedule.DepartureTime.ToString("dd MMM yyyy")
+                                </small>
+
+                            </div>
+
+
+                            <div class="col-6">
+
+                                <small class="text-muted fw-bold">
+                                    ARRIVAL
+                                </small>
+
+                                <p class="fw-bold mb-0">
+                                    @schedule.ArrivalTime.ToString("hh:mm tt")
+                                </p>
+
+                                <small class="text-muted">
+                                    @schedule.ArrivalTime.ToString("dd MMM yyyy")
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        <hr />
+
+
+                        <!-- PRICE -->
+
+                        <div class="text-center">
+
+                            <small class="text-muted">
+                                Ticket Price
+                            </small>
+
+                            <h3 class="text-primary fw-bold mb-0">
+                                ৳ @(schedule.Route?.BaseFare ?? 0)
+                            </h3>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================
+                 SEAT SELECTION
+            ========================== -->
+
+            <div class="col-lg-8">
+
+                <div class="card border-0 shadow-sm rounded-4">
+
+                    <div class="card-body p-4 p-md-5">
+
+                        <div class="d-flex justify-content-between
+                                        align-items-center mb-4">
+
+                            <div>
+
+                                <h4 class="fw-bold mb-1">
+                                    Available Seats
+                                </h4>
+
+                                <p class="text-muted mb-0">
+                                    Click a seat to select it.
+                                </p>
+
+                            </div>
+
+                            <span class="badge bg-success
+                                             rounded-pill px-3 py-2">
+
+                                @(seats?.Count ?? 0) Seats Available
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- DRIVER -->
+
+                        <div class="text-end mb-4">
+
+                            <span class="badge bg-dark
+                                             px-4 py-2 rounded-pill">
+
+                                🧑‍✈️ Driver
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- SEATS -->
+                        @if (seats != null && seats.Any())
+                        {
+                            <div class="row g-3">
+
+                                @foreach (var seat in seats)
+                                {
+                                    <div class="col-6 col-sm-4 col-md-3">
+
+                                        <form asp-controller="Bookings"
+                                              asp-action="Create"
+                                              method="post">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="scheduleId"
+                                                   value="@schedule.ScheduleId" />
+
+                                            <input type="hidden"
+                                                   name="seatId"
+                                                   value="@seat.SeatId" />
+
+
+                                            <button type="submit"
+                                                    class="btn btn-outline-primary
+                                                                       w-100 py-3
+                                                                       rounded-3 fw-bold">
+
+                                                🪑 @seat.SeatNumber
+
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+                                }
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center py-5">
+
+                                <div class="fs-1 mb-3">
+                                    😔
+                                </div>
+
+                                <h4 class="fw-bold">
+                                    No Seats Available
+                                </h4>
+
+                                <p class="text-muted">
+                                    All seats for this bus have already been booked.
+                                </p>
+
+                                <a asp-controller="Home"
+                                   asp-action="Index"
+                                   class="btn btn-primary">
+
+                                    Search Another Bus
+
+                                </a>
+
+                            </div>
+                        }
+
+
+                        <div class="mt-5 pt-3 border-top">
+
+                            <a asp-controller="Home"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary">
+
+                                ← Back to Search
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>

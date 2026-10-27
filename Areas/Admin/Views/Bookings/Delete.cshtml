@@ -1,0 +1,262 @@
+@model BusTicketBookingSystem.Models.NewFolder.Booking
+
+@{
+    ViewData["Title"] = "Delete Booking";
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <div>
+                    <h1 class="fw-bold text-danger mb-1">
+                        Delete Booking
+                    </h1>
+
+                    <p class="text-muted mb-0">
+                        Review the booking details before deleting.
+                    </p>
+                </div>
+
+                <a asp-area="Admin"
+                   asp-controller="Bookings"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+
+                    Back to List
+
+                </a>
+
+            </div>
+
+
+            <!-- Warning -->
+            <div class="alert alert-warning border-0 shadow-sm">
+
+                <strong>Warning!</strong>
+                This action cannot be undone.
+
+            </div>
+
+
+            <!-- Booking Details -->
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Booking Information
+                    </h5>
+
+
+                    <div class="row g-4">
+
+                        <!-- Booking ID -->
+                        <div class="col-md-6">
+
+                            <small class="text-muted">
+                                Booking ID
+                            </small>
+
+                            <div class="fw-semibold">
+                                #@Model.BookingId
+                            </div>
+
+                        </div>
+
+
+                        <!-- Customer -->
+                        <div class="col-md-6">
+
+                            <small class="text-muted">
+                                Customer
+                            </small>
+
+                            <div class="fw-semibold">
+
+                                @(Model.User?.FullName
+                                                                ?? Model.User?.Email
+                                                                ?? "Unknown")
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Route -->
+                        <div class="col-md-6">
+
+                            <small class="text-muted">
+                                Route
+                            </small>
+
+                            <div class="fw-semibold">
+
+                                @if (Model.Schedule?.Route != null)
+                                {
+                                    @Model.Schedule.Route.OriginDistrict
+                                    <span> → </span>
+                                    @Model.Schedule.Route.DestinationDistrict
+                                }
+                                else
+                                {
+                                    <span>Unknown Route</span>
+                                }
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Vehicle -->
+                        <div class="col-md-6">
+
+                            <small class="text-muted">
+                                Vehicle
+                            </small>
+
+                            <div class="fw-semibold">
+
+                                @(Model.Schedule?.Vehicle?.CompanyName
+                                                                ?? "Unknown Vehicle")
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Seat -->
+                        <div class="col-md-6">
+
+                            <small class="text-muted">
+                                Seat
+                            </small>
+
+                            <div class="fw-semibold">
+
+                                @(Model.Seat?.SeatNumber ?? "Unknown")
+
+                                @if (Model.Seat != null)
+                                {
+                                    <span class="text-muted">
+                                        (@Model.Seat.SeatType)
+                                    </span>
+                                }
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Amount -->
+                        <div class="col-md-6">
+
+                            <small class="text-muted">
+                                Total Amount
+                            </small>
+
+                            <div class="fw-semibold text-success">
+
+                                @Model.TotalAmount.ToString("N2") BDT
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Status -->
+                        <div class="col-md-6">
+
+                            <small class="text-muted">
+                                Booking Status
+                            </small>
+
+                            <div>
+
+                                @if (Model.Status == "Confirmed")
+                                {
+                                    <span class="badge bg-success">
+                                        Confirmed
+                                    </span>
+                                }
+                                else if (Model.Status == "Cancelled")
+                                {
+                                    <span class="badge bg-danger">
+                                        Cancelled
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        @Model.Status
+                                    </span>
+                                }
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Booking Date -->
+                        <div class="col-md-6">
+
+                            <small class="text-muted">
+                                Booking Date
+                            </small>
+
+                            <div class="fw-semibold">
+
+                                @Model.BookingDate.ToString(
+                                "dd MMM yyyy, hh:mm tt")
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <hr class="my-4" />
+
+
+                    <!-- Delete Form -->
+                    <form asp-area="Admin"
+                          asp-controller="Bookings"
+                          asp-action="Delete"
+                          asp-route-id="@Model.BookingId"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <button type="submit"
+                                class="btn btn-danger px-4">
+
+                            Yes, Delete Booking
+
+                        </button>
+
+                        <a asp-area="Admin"
+                           asp-controller="Bookings"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary px-4 ms-2">
+
+                            Cancel
+
+                        </a>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

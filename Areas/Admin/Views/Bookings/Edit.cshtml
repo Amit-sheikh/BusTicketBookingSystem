@@ -1,0 +1,365 @@
+@model BusTicketBookingSystem.ViewModels.BookingEditViewModel
+
+@{
+    ViewData["Title"] = "Edit Booking";
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <div>
+                    <h1 class="fw-bold mb-1">
+                        Edit Booking
+                    </h1>
+
+                    <p class="text-muted mb-0">
+                        Update booking information.
+                    </p>
+                </div>
+
+                <a asp-area="Admin"
+                   asp-controller="Bookings"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Back to List
+                </a>
+
+            </div>
+
+
+            <!-- Form Card -->
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <!-- Validation -->
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3">
+                    </div>
+
+
+                    <form asp-area="Admin"
+                          asp-controller="Bookings"
+                          asp-action="Edit"
+                          asp-route-id="@Model.BookingId"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+
+                        <!-- Booking ID -->
+                        <input asp-for="BookingId"
+                               type="hidden" />
+
+
+                        <!-- ============================= -->
+                        <!-- Schedule -->
+                        <!-- ============================= -->
+
+                        <div class="mb-3">
+
+                            <label asp-for="ScheduleId"
+                                   class="form-label fw-semibold">
+                                Select Schedule
+                            </label>
+
+                            <select asp-for="ScheduleId"
+                                    asp-items="Model.Schedules"
+                                    class="form-select"
+                                    id="ScheduleId">
+
+                                <option value="0">
+                                    -- Select Schedule --
+                                </option>
+
+                            </select>
+
+                            <span asp-validation-for="ScheduleId"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+
+                        <!-- ============================= -->
+                        <!-- Seat -->
+                        <!-- ============================= -->
+
+                        <div class="mb-3">
+
+                            <label asp-for="SeatId"
+                                   class="form-label fw-semibold">
+                                Select Seat
+                            </label>
+
+                            <select asp-for="SeatId"
+                                    asp-items="Model.Seats"
+                                    class="form-select"
+                                    id="SeatId">
+
+                                <option value="0">
+                                    -- Select Seat --
+                                </option>
+
+                            </select>
+
+                            <span asp-validation-for="SeatId"
+                                  class="text-danger">
+                            </span>
+
+                            <small class="text-muted">
+                                Changing the schedule will load available seats
+                                for the selected schedule.
+                            </small>
+
+                        </div>
+
+
+                        <!-- ============================= -->
+                        <!-- Total Amount -->
+                        <!-- ============================= -->
+
+                        <div class="mb-3">
+
+                            <label asp-for="TotalAmount"
+                                   class="form-label fw-semibold">
+                                Total Amount (BDT)
+                            </label>
+
+                            <input asp-for="TotalAmount"
+                                   type="number"
+                                   step="0.01"
+                                   min="0"
+                                   class="form-control"
+                                   placeholder="Example: 1200" />
+
+                            <span asp-validation-for="TotalAmount"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+
+                        <!-- ============================= -->
+                        <!-- Status -->
+                        <!-- ============================= -->
+
+                        <div class="mb-4">
+
+                            <label asp-for="Status"
+                                   class="form-label fw-semibold">
+                                Booking Status
+                            </label>
+
+                            <select asp-for="Status"
+                                    class="form-select">
+
+                                <option value="Pending">
+                                    Pending
+                                </option>
+
+                                <option value="Confirmed">
+                                    Confirmed
+                                </option>
+
+                                <option value="Cancelled">
+                                    Cancelled
+                                </option>
+
+                            </select>
+
+                            <span asp-validation-for="Status"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+
+                        <!-- ============================= -->
+                        <!-- Buttons -->
+                        <!-- ============================= -->
+
+                        <div>
+
+                            <button type="submit"
+                                    class="btn btn-primary px-4">
+                                Update Booking
+                            </button>
+
+                            <a asp-area="Admin"
+                               asp-controller="Bookings"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary px-4 ms-2">
+                                Cancel
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const scheduleSelect =
+                document.getElementById("ScheduleId");
+
+            const seatSelect =
+                document.getElementById("SeatId");
+
+
+            // Current booking ID
+            const bookingId =
+                "@Model.BookingId";
+
+
+            // Current selected seat
+            const currentSeatId =
+                "@Model.SeatId";
+
+
+            // ==========================================
+            // Schedule Change
+            // ==========================================
+
+            scheduleSelect.addEventListener(
+                "change",
+                async function () {
+
+                    const scheduleId =
+                        this.value;
+
+
+                    // Clear seat dropdown
+                    seatSelect.innerHTML =
+                        '<option value="0">Loading seats...</option>';
+
+
+                    // No schedule selected
+                    if (!scheduleId ||
+                        scheduleId === "0") {
+
+                        seatSelect.innerHTML =
+                            '<option value="0">-- Select Seat --</option>';
+
+                        return;
+                    }
+
+
+                    try {
+
+                        // ==========================================
+                        // Load available seats
+                        // Include bookingId
+                        // ==========================================
+
+                        const response =
+                            await fetch(
+                                `/Admin/Bookings/GetAvailableSeats?scheduleId=${scheduleId}&bookingId=${bookingId}`
+                            );
+
+
+                        if (!response.ok) {
+
+                            throw new Error(
+                                "Failed to load seats."
+                            );
+
+                        }
+
+
+                        const seats =
+                            await response.json();
+
+
+                        // Clear dropdown
+                        seatSelect.innerHTML =
+                            '<option value="0">-- Select Seat --</option>';
+
+
+                        // No seats
+                        if (!seats ||
+                            seats.length === 0) {
+
+                            seatSelect.innerHTML =
+                                '<option value="0">No seats available</option>';
+
+                            return;
+                        }
+
+
+                        // ==========================================
+                        // Add seats
+                        // ==========================================
+
+                        seats.forEach(function (seat) {
+
+                            const option =
+                                document.createElement("option");
+
+
+                            option.value =
+                                seat.seatId;
+
+
+                            option.textContent =
+                                `${seat.seatNumber} (${seat.seatType})`;
+
+
+                            // If same schedule,
+                            // keep current seat selected
+                            if (String(seat.seatId) ===
+                                String(currentSeatId) &&
+                                String(scheduleId) ===
+                                String("@Model.ScheduleId")) {
+
+                                option.selected = true;
+                            }
+
+
+                            seatSelect.appendChild(option);
+
+                        });
+
+                    }
+                    catch (error) {
+
+                        console.error(
+                            "Seat loading error:",
+                            error
+                        );
+
+
+                        seatSelect.innerHTML =
+                            '<option value="0">Error loading seats</option>';
+
+                    }
+
+                });
+
+        });
+
+    </script>
+}

@@ -1,0 +1,52 @@
+@model BusTicketBookingSystem.ViewModels.PaymentCheckoutViewModel
+@{
+    ViewData["Title"] = "Payment";
+}
+
+<div class="payment-page py-5">
+    <div class="container">
+        <div class="checkout-steps mb-4"><span class="done">1 Search</span><i></i><span class="done">2 Seat</span><i></i><span class="active">3 Payment</span><i></i><span>4 Ticket</span></div>
+        <div class="row justify-content-center g-4">
+            <div class="col-lg-7">
+                <div class="payment-card">
+                    <span class="eyebrow">SECURE CHECKOUT</span>
+                    <h1>Choose payment method</h1>
+                    <p class="text-muted">SSLCommerz Sandbox — no real money will be charged.</p>
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+                        <input asp-for="BookingId" type="hidden" />
+                        <input asp-for="BookingIds" type="hidden" />
+                        <div class="payment-options">
+                            @foreach (var method in new[] { "bKash", "Nagad", "Card", "Cash" })
+                            {
+                                <label class="payment-option">
+                                    <input asp-for="Method" type="radio" value="@method" />
+                                    <span class="payment-mark">@(method == "bKash" ? "💗" : method == "Nagad" ? "🟠" : method == "Card" ? "💳" : "💵")</span>
+                                    <span><strong>@method</strong><small>@(method == "Cash" ? "Pay at the counter (demo)" : "Instant demo confirmation")</small></span>
+                                </label>
+                            }
+                        </div>
+                        <span asp-validation-for="Method" class="text-danger"></span>
+                        <button class="btn btn-primary btn-lg w-100 mt-4">Pay ৳ @Model.Amount.ToString("N0") and confirm ticket</button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="summary-card">
+                    <h4>Trip summary</h4>
+                    <div class="summary-row"><span>Bus</span><strong>@Model.BusName</strong></div>
+                    <div class="summary-row"><span>Route</span><strong>@Model.RouteName</strong></div>
+                    <div class="summary-row"><span>Tickets</span><strong>@Model.TicketCount</strong></div>
+                    <div class="summary-row"><span>Seats</span><strong>@string.Join(", ", Model.SeatNumbers)</strong></div>
+                    <div class="summary-row"><span>Departure</span><strong>@Model.DepartureTime.ToString("dd MMM, hh:mm tt")</strong></div>
+                    <hr />
+                    <div class="summary-total"><span>Total payable</span><strong>৳ @Model.Amount.ToString("N0")</strong></div>
+                    @if (Model.TicketCount > 1)
+                    {
+                        <div class="mt-2 small text-muted">৳ @((Model.Amount / Model.TicketCount).ToString("N0")) per ticket</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

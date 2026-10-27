@@ -1,0 +1,487 @@
+@model BusTicketBookingSystem.Models.NewFolder.OperatorAssignment
+
+@{
+    ViewData["Title"] = "Trip Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var bookings =
+        ViewBag.Bookings as IEnumerable<BusTicketBookingSystem.Models.NewFolder.Booking>
+        ?? Enumerable.Empty<BusTicketBookingSystem.Models.NewFolder.Booking>();
+
+    var status =
+        string.IsNullOrWhiteSpace(Model.TripStatus)
+            ? "Assigned"
+            : Model.TripStatus;
+}
+
+<div class="container py-5">
+
+    <!-- =====================================================
+         BACK
+    ====================================================== -->
+
+    <div class="mb-4">
+
+        <a href="/Operator/Home"
+           class="text-decoration-none">
+
+            ← Back to Dashboard
+
+        </a>
+
+    </div>
+
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h1 class="fw-bold mb-1">
+                Trip Details
+            </h1>
+
+            <p class="text-muted mb-0">
+                View trip information and passengers.
+            </p>
+
+        </div>
+
+
+        <!-- STATUS -->
+        @if (status == "Assigned")
+        {
+            <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
+                🟡 Assigned
+            </span>
+        }
+        else if (status == "Started")
+        {
+            <span class="badge bg-primary rounded-pill px-3 py-2">
+                🔵 Started
+            </span>
+        }
+        else if (status == "Running")
+        {
+            <span class="badge bg-info text-dark rounded-pill px-3 py-2">
+                🚌 Running
+            </span>
+        }
+        else if (status == "Completed")
+        {
+            <span class="badge bg-success rounded-pill px-3 py-2">
+                🟢 Completed
+            </span>
+        }
+        else if (status == "Cancelled")
+        {
+            <span class="badge bg-danger rounded-pill px-3 py-2">
+                🔴 Cancelled
+            </span>
+        }
+
+    </div>
+
+
+    <!-- =====================================================
+         TRIP INFORMATION
+    ====================================================== -->
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+        <div class="card-header bg-white border-0 p-4">
+
+            <h4 class="fw-bold mb-0">
+                🚌 Trip Information
+            </h4>
+
+        </div>
+
+
+        <div class="card-body p-4">
+
+            <div class="row g-4">
+
+                <!-- BUS -->
+
+                <div class="col-md-4">
+
+                    <small class="text-muted">
+                        Bus
+                    </small>
+
+                    <h5 class="fw-bold mt-1 mb-0">
+
+                        @Model.Schedule?.Vehicle?.CompanyName
+
+                    </h5>
+
+                    <small class="text-muted">
+
+                        @Model.Schedule?.Vehicle?.RegNumber
+
+                    </small>
+
+                </div>
+
+
+                <!-- ROUTE -->
+
+                <div class="col-md-4">
+
+                    <small class="text-muted">
+                        Route
+                    </small>
+
+                    <h5 class="fw-bold mt-1 mb-0">
+
+                        @Model.Schedule?.Route?.OriginDistrict
+
+                        <span class="text-primary">
+                            →
+                        </span>
+
+                        @Model.Schedule?.Route?.DestinationDistrict
+
+                    </h5>
+
+                    <small class="text-muted">
+
+                        @Model.Schedule?.Route?.OriginLocation
+                        →
+                        @Model.Schedule?.Route?.DestinationLocation
+
+                    </small>
+
+                </div>
+
+
+                <!-- ASSIGNED DATE -->
+
+                <div class="col-md-4">
+
+                    <small class="text-muted">
+                        Assigned Date
+                    </small>
+
+                    <h5 class="fw-bold mt-1 mb-0">
+
+                        @Model.AssignedDate.ToString("dd MMM yyyy")
+
+                    </h5>
+
+                    <small class="text-muted">
+
+                        @Model.AssignedDate.ToString("hh:mm tt")
+
+                    </small>
+
+                </div>
+
+
+                <!-- DEPARTURE -->
+
+                <div class="col-md-4">
+
+                    <small class="text-muted">
+                        Departure
+                    </small>
+
+                    <h5 class="fw-bold mt-1 mb-0">
+
+                        @Model.Schedule?.DepartureTime.ToString("dd MMM yyyy")
+
+                    </h5>
+
+                    <small class="text-muted">
+
+                        @Model.Schedule?.DepartureTime.ToString("hh:mm tt")
+
+                    </small>
+
+                </div>
+
+
+                <!-- ARRIVAL -->
+
+                <div class="col-md-4">
+
+                    <small class="text-muted">
+                        Arrival
+                    </small>
+
+                    <h5 class="fw-bold mt-1 mb-0">
+
+                        @Model.Schedule?.ArrivalTime.ToString("dd MMM yyyy")
+
+                    </h5>
+
+                    <small class="text-muted">
+
+                        @Model.Schedule?.ArrivalTime.ToString("hh:mm tt")
+
+                    </small>
+
+                </div>
+
+
+                <!-- PASSENGERS -->
+
+                <div class="col-md-4">
+
+                    <small class="text-muted">
+                        Passengers
+                    </small>
+
+                    <h5 class="fw-bold text-primary mt-1 mb-0">
+
+                        @bookings.Count()
+
+                    </h5>
+
+                    <small class="text-muted">
+                        Active bookings
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         PASSENGER LIST
+    ====================================================== -->
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header bg-white border-0 p-4">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <h4 class="fw-bold mb-1">
+                        Passenger List
+                    </h4>
+
+                    <p class="text-muted mb-0">
+                        Passengers booked for this trip.
+                    </p>
+
+                </div>
+
+
+                <span class="badge bg-primary rounded-pill px-3 py-2">
+
+                    @bookings.Count() Passengers
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            @if (!bookings.Any())
+            {
+                <div class="text-center py-5">
+
+                    <div class="fs-1 mb-3">
+                        👤
+                    </div>
+
+                    <h5 class="fw-bold">
+                        No passengers yet
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        No active bookings were found for this trip.
+                    </p>
+
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                <th class="ps-4">
+                                    #
+                                </th>
+
+                                <th>
+                                    Passenger
+                                </th>
+
+                                <th>
+                                    Email
+                                </th>
+
+                                <th>
+                                    Seat
+                                </th>
+
+                                <th>
+                                    Ticket
+                                </th>
+
+                                <th>
+                                    Booking Date
+                                </th>
+
+                                <th class="text-center">
+                                    Status
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            @{
+                                int number = 1;
+                            }
+
+                            @foreach (var booking in bookings)
+                            {
+                                <tr>
+
+                                    <!-- NUMBER -->
+
+                                    <td class="ps-4 fw-semibold">
+                                        @number
+                                    </td>
+
+
+                                    <!-- PASSENGER -->
+
+                                    <td>
+
+                                        <strong>
+                                            @(booking.User?.FullName ?? "Passenger")
+                                        </strong>
+
+                                    </td>
+
+
+                                    <!-- EMAIL -->
+
+                                    <td>
+
+                                        <span class="text-muted">
+                                            @(booking.User?.Email ?? "N/A")
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- SEAT -->
+
+                                    <td>
+
+                                        <span class="badge bg-primary-subtle text-primary px-3 py-2">
+
+                                            @(booking.Seat?.SeatNumber ?? "N/A")
+
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- TICKET -->
+
+                                    <td>
+
+                                        @if (booking.Ticket != null)
+                                        {
+                                            <strong>
+                                                @booking.Ticket.TicketCode
+                                            </strong>
+
+                                            <br />
+
+                                            <small class="text-muted">
+
+                                                @booking.Ticket.IssueDate.ToString("dd MMM yyyy")
+
+                                            </small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                Not issued
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- BOOKING DATE -->
+
+                                    <td>
+
+                                        @booking.BookingDate.ToString(
+                                        "dd MMM yyyy hh:mm tt"
+                                                                )
+
+                            </td>
+
+
+                            <!-- STATUS -->
+
+                            <td class="text-center">
+
+                                @if (booking.Status == "Confirmed")
+                                        {
+                                            <span class="badge bg-success rounded-pill px-3 py-2">
+                                                Confirmed
+                                            </span>
+                                        }
+                                        else if (booking.Status == "Pending")
+                                        {
+                                            <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
+                                                Pending
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary rounded-pill px-3 py-2">
+                                                @booking.Status
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                </tr>
+
+                                number++;
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

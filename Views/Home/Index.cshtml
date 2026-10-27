@@ -1,0 +1,83 @@
+@model BusTicketBookingSystem.ViewModels.BusSearchViewModel
+@{ ViewData["Title"] = "Find Bus Tickets"; }
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-copy text-center"><span class="hero-chip">Bangladesh bus ticket booking</span><h1>Book your journey,<br /><span>the easy way.</span></h1><p>Search routes, choose your bus, pick your seat and confirm your ticket in minutes.</p></div>
+        <div class="search-card">
+            <form asp-controller="Home" asp-action="Search" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+                <div class="search-grid">
+                    <div class="search-field"><label>FROM</label><div class="field-control"><span>📍</span><select asp-for="OriginDistrict"><option value="">Select departure</option>@foreach (var origin in Model.Origins){<option value="@origin">@origin</option>}</select></div><span asp-validation-for="OriginDistrict" class="text-danger small"></span></div>
+                    <button type="button" class="swap-btn" title="Swap route" onclick="swapLocations()">⇄</button>
+                    <div class="search-field"><label>TO</label><div class="field-control"><span>🏁</span><select asp-for="DestinationDistrict"><option value="">Select destination</option>@foreach (var destination in Model.Destinations){<option value="@destination">@destination</option>}</select></div><span asp-validation-for="DestinationDistrict" class="text-danger small"></span></div>
+                    <div class="search-field"><label>JOURNEY DATE</label><div class="field-control"><span>📅</span><input asp-for="JourneyDate" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" /></div><span asp-validation-for="JourneyDate" class="text-danger small"></span></div>
+                    <button class="btn btn-primary search-btn">Search buses <span>→</span></button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+@if (Model.Schedules.Any())
+{
+<section class="results-section py-5"><div class="container"><div class="results-head"><div><span class="eyebrow">SEARCH RESULTS</span><h2>Available buses</h2><p>@Model.OriginDistrict → @Model.DestinationDistrict · @Model.JourneyDate.ToString("dd MMM yyyy")</p></div><span class="result-count">@Model.Schedules.Count found</span></div>@if (Model.RecommendedScheduleId.HasValue)
+{
+    <div class="ai-pick-card">
+        <div class="ai-pick-icon">✨</div>
+        <div class="ai-pick-content">
+            <div class="ai-pick-label">AI SMART PICK</div>
+            <h3>Best match for your journey</h3>
+            <p>Our smart recommendation considers fare, available seats and departure time. All available buses are still shown below.</p>
+        </div>
+    </div>
+}
+<div class="bus-results">
+@foreach (var schedule in Model.Schedules)
+{
+    var isAiRecommended = Model.RecommendedScheduleId == schedule.ScheduleId;
+    <article class="bus-result-card @(isAiRecommended ? "ai-recommended-card" : "")">
+        <div class="bus-brand"><div class="bus-logo">🚌</div><div><h4>@(schedule.Vehicle?.CompanyName ?? "Bus Operator")</h4><span>@(schedule.Vehicle?.Type ?? "Standard") · @(schedule.Vehicle?.RegNumber ?? "N/A")</span>
+            @if (isAiRecommended)
+            {
+                <span class="ai-badge">🤖 AI Recommended</span>
+            }
+        </div></div>
+        <div class="bus-time"><div><small>DEPARTURE</small><strong>@schedule.DepartureTime.ToString("hh:mm tt")</strong><span>@schedule.Route?.OriginDistrict</span></div><div class="duration"><i></i><span>🚌</span><i></i></div><div class="text-end"><small>ARRIVAL</small><strong>@schedule.ArrivalTime.ToString("hh:mm tt")</strong><span>@schedule.Route?.DestinationDistrict</span></div></div>
+        <div class="bus-bottom"><div><small>Starting from</small><strong>৳ @((schedule.Route?.BaseFare ?? 0).ToString("N0"))</strong></div><a asp-controller="Bookings" asp-action="Create" asp-route-scheduleId="@schedule.ScheduleId" class="btn btn-primary">View seats →</a></div>
+    </article>
+}
+</div></div></section>
+}
+else if (!string.IsNullOrWhiteSpace(Model.OriginDistrict) && !string.IsNullOrWhiteSpace(Model.DestinationDistrict))
+{
+<section class="py-5"><div class="container"><div class="empty-state"><div class="empty-icon">🚌</div><h3>No buses found</h3><p>Try another date or route. New schedules can also be added from the Admin panel.</p><a asp-action="Index" class="btn btn-primary">Search again</a></div></div></section>
+}
+else
+{
+<section class="trust-section"><div class="container"><div class="row g-4"><div class="col-md-4"><div class="trust-card"><span>⚡</span><h4>Quick booking</h4><p>Find and reserve your preferred seat in a few simple steps.</p></div></div><div class="col-md-4"><div class="trust-card"><span>💺</span><h4>Choose your seat</h4><p>See a clear bus seat layout before you confirm your journey.</p></div></div><div class="col-md-4"><div class="trust-card"><span>🎫</span><h4>Instant ticket</h4><p>Get a ticket code immediately after successful demo payment.</p></div></div></div></div></section>
+}
+<style>
+.ai-pick-card {
+    display:flex; align-items:center; gap:16px; margin:20px 0 18px; padding:18px 20px;
+    border:1px solid rgba(37,99,235,.18); border-radius:18px;
+    background:linear-gradient(135deg, #eff6ff, #f8fafc);
+}
+.ai-pick-icon { font-size:30px; width:52px; height:52px; display:grid; place-items:center; border-radius:14px; background:#fff; box-shadow:0 6px 18px rgba(15,23,42,.08); }
+.ai-pick-label { font-size:11px; font-weight:800; letter-spacing:1.3px; color:#2563eb; }
+.ai-pick-content h3 { margin:3px 0 4px; font-size:19px; }
+.ai-pick-content p { margin:0; color:#64748b; font-size:13px; }
+.ai-recommended-card { border:2px solid rgba(37,99,235,.45); box-shadow:0 10px 28px rgba(37,99,235,.10); }
+.ai-badge { display:inline-block; margin-top:8px; padding:5px 9px; border-radius:999px; background:#eff6ff; color:#2563eb; font-size:11px; font-weight:800; }
+@@media (max-width: 768px) {
+    .ai-pick-card { align-items:flex-start; padding:15px; }
+    .ai-pick-icon { flex:0 0 46px; width:46px; height:46px; font-size:24px; }
+}
+</style>
+
+@section Scripts {
+@{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+<script>
+function swapLocations(){const a=document.getElementById('OriginDistrict'),b=document.getElementById('DestinationDistrict');const v=a.value;a.value=b.value;b.value=v;}
+</script>
+}

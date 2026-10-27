@@ -1,0 +1,74 @@
+@model BusTicketBookingSystem.ViewModels.SeatCreateViewModel
+@{
+    ViewData["Title"] = "Add New Seat";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="fw-bold mb-1">Add New Seat</h1>
+                    <p class="text-muted mb-0">Add a new seat to a vehicle.</p>
+                </div>
+                <a asp-area="Admin" asp-controller="Seats" asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+                    }
+
+                    <form asp-area="Admin" asp-controller="Seats" asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label asp-for="VehicleId" class="form-label fw-semibold">Select Vehicle</label>
+                            <select asp-for="VehicleId" asp-items="Model.Vehicles" class="form-select">
+                                <option value="0">-- Select Vehicle --</option>
+                            </select>
+                            <span asp-validation-for="VehicleId" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="SeatNumber" class="form-label fw-semibold"></label>
+                            <input asp-for="SeatNumber" class="form-control" placeholder="Example: A1" />
+                            <span asp-validation-for="SeatNumber" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="SeatType" class="form-label fw-semibold"></label>
+                            <select asp-for="SeatType" class="form-select">
+                                <option value="">-- Select Seat Type --</option>
+                                <option value="Regular">Regular</option>
+                                <option value="VIP">VIP</option>
+                                <option value="Sleeper">Sleeper</option>
+                            </select>
+                            <span asp-validation-for="SeatType" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold d-block">Seat Status</label>
+                            <div class="form-check">
+                                <input asp-for="IsBooked" class="form-check-input" />
+                                <label asp-for="IsBooked" class="form-check-label">Mark as Booked</label>
+                            </div>
+                            <small class="text-muted">Normally, new seats are available.</small>
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary px-4">Save Seat</button>
+                            <a asp-area="Admin" asp-controller="Seats" asp-action="Index" class="btn btn-outline-secondary px-4 ms-2">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,827 @@
+@model IEnumerable<BusTicketBookingSystem.Models.NewFolder.Booking>
+
+@{
+    ViewData["Title"] = "My Bookings";
+}
+
+<div class="container py-5">
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+
+        <div>
+
+            <span class="eyebrow">
+                YOUR TRIPS
+            </span>
+
+            <h1 class="page-title mb-1">
+                My bookings
+            </h1>
+
+            <p class="text-muted mb-0">
+                View your upcoming and previous tickets.
+            </p>
+
+        </div>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="btn btn-primary">
+
+            Book a trip
+
+        </a>
+
+    </div>
+
+
+    <!-- =====================================================
+         SUCCESS MESSAGE
+         ===================================================== -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success rounded-4 mb-4">
+
+            <strong>
+                Success!
+            </strong>
+
+            <div>
+                @TempData["Success"]
+            </div>
+
+        </div>
+    }
+
+
+    <!-- =====================================================
+         ERROR MESSAGE
+         ===================================================== -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger rounded-4 mb-4">
+
+            <strong>
+                Notice:
+            </strong>
+
+            <div>
+                @TempData["Error"]
+            </div>
+
+        </div>
+    }
+
+
+    <!-- =====================================================
+         NO BOOKINGS
+         ===================================================== -->
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+
+            <div class="empty-icon">
+                🚌
+            </div>
+
+            <h3>
+                No bookings yet
+            </h3>
+
+            <p>
+                Search for your next journey and book your seat.
+            </p>
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="btn btn-primary">
+
+                Search buses
+
+            </a>
+
+        </div>
+    }
+    else
+    {
+
+        <!-- =================================================
+             BOOKING LIST
+             ================================================= -->
+
+        <div class="booking-list">
+
+            @foreach (var item in Model)
+            {
+
+                <div class="my-booking-card">
+
+                    <!-- =================================================
+                         DATE
+                         ================================================= -->
+
+                    <div class="booking-date">
+
+                        <span>
+                            @(item.Schedule?.DepartureTime.ToString("dd") ?? "--")
+                        </span>
+
+                        <small>
+                            @(item.Schedule?.DepartureTime.ToString("MMM") ?? "---")
+                        </small>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         BOOKING INFORMATION
+                         ================================================= -->
+
+                    <div class="booking-info">
+
+                        <strong>
+                            @item.Schedule?.Vehicle?.CompanyName
+                        </strong>
+
+                        <span>
+                            @item.Schedule?.Route?.OriginDistrict
+                            →
+                            @item.Schedule?.Route?.DestinationDistrict
+                        </span>
+
+                        <small>
+
+                            @(item.Schedule?.DepartureTime.ToString("dd MMM yyyy, hh:mm tt") ?? "N/A")
+
+                            · Seat @item.Seat?.SeatNumber
+
+                        </small>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         STATUS + AMOUNT
+                         ================================================= -->
+
+                    <div class="booking-status">
+
+                        @if (item.Status == "Confirmed")
+                        {
+                            <span class="status-pill confirmed">
+                                Confirmed
+                            </span>
+                        }
+
+                        @if (item.Status == "Cancelled")
+                        {
+                            <span class="status-pill cancelled">
+                                Cancelled
+                            </span>
+                        }
+
+                        @if (item.Status != "Confirmed" &&
+                                        item.Status != "Cancelled")
+                        {
+                            <span class="status-pill pending">
+                                @item.Status
+                            </span>
+                        }
+
+                        <strong>
+                            ৳ @item.TotalAmount.ToString("N0")
+                        </strong>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         ACTION BUTTONS
+                         ================================================= -->
+
+                    <div class="booking-actions">
+
+                        <!-- =================================================
+                             CONFIRMED BOOKING
+                             ================================================= -->
+                        @if (item.Status == "Confirmed")
+                        {
+
+                            <!-- View Ticket -->
+
+                            <a asp-controller="Payments"
+                               asp-action="Confirmation"
+                               asp-route-bookingId="@item.BookingId"
+                               class="btn btn-sm btn-outline-primary">
+
+                                Ticket
+
+                            </a>
+
+
+                            <!-- Cancel Ticket -->
+
+                            <a asp-controller="Bookings"
+                               asp-action="CancelPreview"
+                               asp-route-id="@item.BookingId"
+                               class="btn btn-sm btn-outline-danger">
+
+                                Cancel Ticket
+
+                            </a>
+
+                        }
+
+
+                        <!-- =================================================
+                             PENDING BOOKING
+                             ================================================= -->
+                        @if (item.Status != "Confirmed" &&
+                                        item.Status != "Cancelled")
+                        {
+
+                            <!-- Pay Now -->
+
+                            <a asp-controller="Payments"
+                               asp-action="Create"
+                               asp-route-bookingId="@item.BookingId"
+                               class="btn btn-sm btn-primary">
+
+                                Pay now
+
+                            </a>
+
+
+                            <!-- Cancel Pending Booking -->
+
+                            <form asp-controller="Bookings"
+                                  asp-action="Cancel"
+                                  asp-route-id="@item.BookingId"
+                                  method="post"
+                                  class="d-inline">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger">
+
+                                    Cancel
+
+                                </button>
+
+                            </form>
+
+                        }
+
+
+                        <!-- =================================================
+                             CANCELLED BOOKING
+                             ================================================= -->
+                        @if (item.Status == "Cancelled")
+                        {
+
+                            <span class="text-muted small cancelled-action">
+
+                                Cancelled
+
+                            </span>
+
+                        }
+
+                    </div>
+
+
+                    <!-- =================================================
+                         CANCELLATION / REFUND INFORMATION
+                         ================================================= -->
+                    @if (item.Status == "Cancelled" &&
+                                item.Payment != null &&
+                                (item.Payment.CancellationFee > 0 ||
+                                item.Payment.RefundAmount > 0))
+                    {
+
+                        <div class="cancellation-details">
+
+
+                            <!-- =================================================
+                                 CANCELLATION HEADER
+                                 ================================================= -->
+
+                            <div class="cancellation-header">
+
+                                <div>
+
+                                    <strong>
+                                        Cancellation & Refund Details
+                                    </strong>
+
+                                    <small>
+                                        Booking #@item.BookingId
+                                    </small>
+
+                                </div>
+
+
+                                @if (item.Payment.Status == "Refunded")
+                                {
+                                    <span class="refund-badge">
+                                        ✓ Refund Recorded
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="cancelled-badge">
+                                        Cancelled
+                                    </span>
+                                }
+
+                            </div>
+
+
+                            <!-- =================================================
+                                 REFUND INFORMATION
+                                 ================================================= -->
+
+                            <div class="refund-grid">
+
+
+                                <!-- Ticket Amount -->
+
+                                <div class="refund-box">
+
+                                    <small>
+                                        Ticket Amount
+                                    </small>
+
+                                    <strong>
+                                        ৳ @item.TotalAmount.ToString("N2")
+                                    </strong>
+
+                                </div>
+
+
+                                <!-- Cancellation Fee -->
+
+                                <div class="refund-box fee-box">
+
+                                    <small>
+                                        Cancellation Fee
+                                    </small>
+
+                                    <strong>
+                                        ৳ @item.Payment.CancellationFee.ToString("N2")
+                                    </strong>
+
+                                </div>
+
+
+                                <!-- Refund Amount -->
+
+                                <div class="refund-box refund-box-green">
+
+                                    <small>
+                                        Refund Amount
+                                    </small>
+
+                                    <strong>
+                                        ৳ @item.Payment.RefundAmount.ToString("N2")
+                                    </strong>
+
+                                </div>
+
+
+                                <!-- Refund Date -->
+
+                                <div class="refund-box">
+
+                                    <small>
+                                        Refund Date
+                                    </small>
+
+                                    <strong>
+                                        @(item.Payment.RefundDate?.ToString("dd MMM yyyy, hh:mm tt") ?? "N/A")
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- =================================================
+                                 INFORMATION NOTE
+                                 ================================================= -->
+
+                            <div class="refund-note">
+
+                                <span>
+                                    ℹ️
+                                </span>
+
+                                <span>
+                                    The cancellation fee has been deducted
+                                    according to the BusGo cancellation
+                                    policy. The remaining amount is recorded
+                                    as the refund amount.
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    }
+
+                </div>
+
+            }
+
+        </div>
+
+    }
+
+</div>
+
+
+<!-- =========================================================
+     PAGE CSS
+     ========================================================= -->
+
+<style>
+
+    /* =====================================================
+           BOOKING CARD
+           ===================================================== */
+
+    .my-booking-card {
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 18px;
+        padding: 20px;
+        margin-bottom: 18px;
+        display: grid;
+        grid-template-columns: 75px 1fr auto auto;
+        gap: 20px;
+        align-items: center;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+    }
+
+
+    /* =====================================================
+           DATE
+           ===================================================== */
+
+    .booking-date {
+        width: 65px;
+        height: 65px;
+        border-radius: 16px;
+        background: #f3f7ff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+
+        .booking-date span {
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+
+        .booking-date small {
+            margin-top: 5px;
+            text-transform: uppercase;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+
+    /* =====================================================
+           BOOKING INFORMATION
+           ===================================================== */
+
+    .booking-info {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+    }
+
+
+        .booking-info strong {
+            font-size: 17px;
+        }
+
+
+        .booking-info span {
+            color: #495057;
+            font-size: 14px;
+        }
+
+
+        .booking-info small {
+            color: #6c757d;
+            font-size: 13px;
+        }
+
+
+    /* =====================================================
+           STATUS
+           ===================================================== */
+
+    .booking-status {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+    }
+
+
+        .booking-status strong {
+            font-size: 17px;
+            white-space: nowrap;
+        }
+
+
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+
+        .status-pill.confirmed {
+            background: #e7f7ed;
+            color: #198754;
+        }
+
+
+        .status-pill.cancelled {
+            background: #fdeaea;
+            color: #dc3545;
+        }
+
+
+        .status-pill.pending {
+            background: #fff4d6;
+            color: #997404;
+        }
+
+
+    /* =====================================================
+           ACTIONS
+           ===================================================== */
+
+    .booking-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 7px;
+        flex-wrap: wrap;
+        min-width: 150px;
+    }
+
+
+    .cancelled-action {
+        padding: 6px 10px;
+    }
+
+
+    /* =====================================================
+           CANCELLATION DETAILS
+           ===================================================== */
+
+    .cancellation-details {
+        grid-column: 1 / -1;
+        margin-top: 5px;
+        padding: 20px;
+        background: #fff8f8;
+        border: 1px solid #f1d3d3;
+        border-radius: 16px;
+    }
+
+
+    /* =====================================================
+           CANCELLATION HEADER
+           ===================================================== */
+
+    .cancellation-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+
+
+        .cancellation-header strong {
+            display: block;
+            font-size: 15px;
+        }
+
+
+        .cancellation-header small {
+            display: block;
+            color: #6c757d;
+            margin-top: 3px;
+        }
+
+
+    /* =====================================================
+           REFUND BADGES
+           ===================================================== */
+
+    .refund-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #e7f7ed;
+        color: #198754;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+
+    .cancelled-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #fdeaea;
+        color: #dc3545;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+
+    /* =====================================================
+           REFUND GRID
+           ===================================================== */
+
+    .refund-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+
+    /* =====================================================
+           REFUND BOX
+           ===================================================== */
+
+    .refund-box {
+        background: #ffffff;
+        border: 1px solid #eeeeee;
+        border-radius: 12px;
+        padding: 13px;
+    }
+
+
+        .refund-box small {
+            display: block;
+            color: #6c757d;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+
+        .refund-box strong {
+            display: block;
+            font-size: 15px;
+        }
+
+
+    /* =====================================================
+           FEE
+           ===================================================== */
+
+    .fee-box strong {
+        color: #dc3545;
+    }
+
+
+    /* =====================================================
+           REFUND
+           ===================================================== */
+
+    .refund-box-green strong {
+        color: #198754;
+    }
+
+
+    /* =====================================================
+           REFUND NOTE
+           ===================================================== */
+
+    .refund-note {
+        margin-top: 15px;
+        padding: 12px 14px;
+        background: #ffffff;
+        border-radius: 10px;
+        border: 1px solid #eeeeee;
+        color: #6c757d;
+        font-size: 12px;
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+    }
+
+
+    /* =====================================================
+           EMPTY STATE
+           ===================================================== */
+
+    .empty-state {
+        text-align: center;
+        padding: 70px 20px;
+        border: 1px dashed #d9dee5;
+        border-radius: 20px;
+        background: #fafbfc;
+    }
+
+
+    .empty-icon {
+        font-size: 45px;
+        margin-bottom: 15px;
+    }
+
+
+    /* =====================================================
+           RESPONSIVE
+           ===================================================== */
+
+    @@media (max-width: 992px) {
+
+        .my-booking-card {
+            grid-template-columns: 65px 1fr;
+            gap: 15px;
+        }
+
+
+        .booking-status {
+            grid-column: 2;
+            align-items: flex-start;
+            flex-direction: row;
+            justify-content: space-between;
+        }
+
+
+        .booking-actions {
+            grid-column: 2;
+            justify-content: flex-start;
+        }
+
+
+        .refund-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+
+    @@media (max-width: 576px) {
+
+        .my-booking-card {
+            grid-template-columns: 1fr;
+        }
+
+
+        .booking-date {
+            width: 60px;
+            height: 60px;
+        }
+
+
+        .booking-status {
+            grid-column: 1;
+            align-items: flex-start;
+            flex-direction: row;
+            justify-content: space-between;
+        }
+
+
+        .booking-actions {
+            grid-column: 1;
+            justify-content: flex-start;
+            min-width: 0;
+        }
+
+
+        .cancellation-details {
+            grid-column: 1;
+        }
+
+
+        .refund-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

@@ -1,0 +1,510 @@
+@model BusTicketBookingSystem.ViewModels.SeatSelectionViewModel
+@using BusTicketBookingSystem.Models.NewFolder
+
+@{
+    ViewData["Title"] = "Select Your Seat";
+    var schedule = Model.Schedule;
+    var seats = Model.Seats?.ToList() ?? new List<Seat>();
+    var booked = Model.BookedSeatIds?.ToHashSet() ?? new HashSet<int>();
+    var fare = Model.Fare;
+
+
+    string GetSeatPrefix(string? seatNumber)
+    {
+        if (string.IsNullOrWhiteSpace(seatNumber)) return "";
+        var match = System.Text.RegularExpressions.Regex.Match(seatNumber.Trim(), @"^[A-Za-z]+");
+        return match.Success ? match.Value.ToUpperInvariant() : seatNumber.Trim().ToUpperInvariant();
+    }
+
+    int GetSeatNumber(string? seatNumber)
+    {
+        if (string.IsNullOrWhiteSpace(seatNumber)) return int.MaxValue;
+        var match = System.Text.RegularExpressions.Regex.Match(seatNumber.Trim(), @"\d+");
+        return match.Success && int.TryParse(match.Value, out var n) ? n : int.MaxValue;
+    }
+}
+
+<div class="container py-5">
+    <div class="mb-4">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-outline-secondary mb-3">← Back to Search</a>
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3">
+            <div>
+                <span class="text-primary fw-semibold small text-uppercase">BusGo Booking</span>
+                <h1 class="fw-bold mb-1">Choose your seat</h1>
+                <p class="text-muted mb-0">Select an available seat for your journey.</p>
+            </div>
+            @if (schedule != null)
+            {
+                <div class="text-end">
+                    <div class="fw-bold">@schedule.DepartureTime.ToString("dd MMM yyyy")</div>
+                    <div class="text-muted">@schedule.DepartureTime.ToString("hh:mm tt")</div>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (schedule != null)
+    {
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-5">
+                        <div class="small text-muted mb-1">ROUTE</div>
+                        <div class="fs-5 fw-bold">
+                            @schedule.Route?.OriginLocation
+                            <span class="text-primary mx-2">→</span>
+                            @schedule.Route?.DestinationLocation
+                        </div>
+                        <div class="small text-muted">@schedule.Route?.OriginDistrict → @schedule.Route?.DestinationDistrict</div>
+                    </div>
+                    <div class="col-lg-3">
+                        <div class="small text-muted mb-1">BUS</div>
+                        <div class="fw-bold">@schedule.Vehicle?.CompanyName</div>
+                        <div class="small text-muted">@schedule.Vehicle?.Type · @schedule.Vehicle?.RegNumber</div>
+                    </div>
+                    <div class="col-lg-2">
+                        <div class="small text-muted mb-1">DEPARTURE</div>
+                        <div class="fw-bold">@schedule.DepartureTime.ToString("hh:mm tt")</div>
+                    </div>
+                    <div class="col-lg-2">
+                        <div class="small text-muted mb-1">ARRIVAL</div>
+                        <div class="fw-bold">@schedule.ArrivalTime.ToString("hh:mm tt")</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="alert alert-info border-0 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
+        <span class="fs-5">🎫</span>
+        <div><strong>Ticket limit:</strong> You have <strong>@Model.ActiveTicketCount</strong> active ticket(s). Select up to <strong>@Model.RemainingTicketSlots</strong> more ticket(s) in this booking.</div>
+    </div>
+
+    <form asp-controller="Bookings" asp-action="Create" method="post" id="bookingForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="scheduleId" value="@schedule?.ScheduleId" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        @if (Model.RemainingTicketSlots <= 0)
+        {
+            <div class="alert alert-warning border-0 shadow-sm mb-4">
+                You have reached the maximum of 10 active tickets. Cancel an existing pending booking to select a new seat.
+            </div>
+        }
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm seat-card">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h4 class="fw-bold mb-1">Select a seat</h4>
+                                <p class="text-muted small mb-0">Choose an available seat for your journey.</p>
+                            </div>
+                            <span class="seat-count">@seats.Count seats</span>
+                        </div>
+
+                        <div class="seat-legend mb-4">
+                            <span><i class="legend-dot available-dot"></i>Available</span>
+                            <span><i class="legend-dot selected-dot"></i>Selected</span>
+                            <span><i class="legend-dot booked-dot"></i>Booked</span>
+                        </div>
+
+                        <div class="bus-layout">
+                            <div class="bus-top-labels">
+                                <span>BLOCK</span>
+                                <strong>AVAILABLE</strong>
+                            </div>
+
+                            <div class="bus-interior">
+                                <div class="driver-row">
+                                    <div class="driver-space"></div>
+                                    <div class="driver-seat"><span>◉</span> DRIVER</div>
+                                </div>
+
+                                @{
+                                    var allSeats = seats.ToList();
+                                    var specialEc = allSeats
+                                        .Where(s => (s.SeatNumber ?? "").StartsWith("EC", StringComparison.OrdinalIgnoreCase))
+                                        .OrderBy(s => GetSeatNumber(s.SeatNumber))
+                                        .ToList();
+                                    var specialGd = allSeats
+                                        .Where(s => (s.SeatNumber ?? "").StartsWith("GD", StringComparison.OrdinalIgnoreCase))
+                                        .OrderBy(s => GetSeatNumber(s.SeatNumber))
+                                        .ToList();
+                                    var regularSeats = allSeats
+                                        .Except(specialEc)
+                                        .Except(specialGd)
+                                        .ToList();
+
+                                    var regularGroups = regularSeats
+                                        .GroupBy(s => GetSeatPrefix(s.SeatNumber))
+                                        .OrderBy(g => g.Key)
+                                        .ToList();
+                                }
+
+                                @if (specialEc.Any())
+                                {
+                                    <div class="special-grid ec-grid">
+                                        @foreach (var seat in specialEc)
+                                        {
+                                            var isBooked = booked.Contains(seat.SeatId);
+                                            <label class="seat-wrapper">
+                                                <input type="checkbox" name="seatIds" value="@seat.SeatId" class="seat-input"
+                                                       data-seat="@seat.SeatNumber" data-fare="@fare" @(isBooked ? "disabled" : "") />
+                                                <span class="seat @(isBooked ? "seat-booked" : "seat-available")">@seat.SeatNumber</span>
+                                            </label>
+                                        }
+                                    </div>
+                                }
+
+                                @if (specialGd.Any())
+                                {
+                                    <div class="gd-row">
+                                        @foreach (var seat in specialGd)
+                                        {
+                                            var isBooked = booked.Contains(seat.SeatId);
+                                            <label class="seat-wrapper">
+                                                <input type="checkbox" name="seatIds" value="@seat.SeatId" class="seat-input"
+                                                       data-seat="@seat.SeatNumber" data-fare="@fare" @(isBooked ? "disabled" : "") />
+                                                <span class="seat @(isBooked ? "seat-booked" : "seat-available")">@seat.SeatNumber</span>
+                                            </label>
+                                        }
+                                    </div>
+                                }
+
+                                <div class="regular-seat-map">
+                                    @foreach (var group in regularGroups)
+                                    {
+                                        var rowSeats = group.OrderBy(s => GetSeatNumber(s.SeatNumber)).ToList();
+                                        <div class="seat-row">
+                                            <div class="seat-side">
+                                                @foreach (var seat in rowSeats.Take(2))
+                                                {
+                                                    var isBooked = booked.Contains(seat.SeatId);
+                                                    <label class="seat-wrapper">
+                                                        <input type="checkbox" name="seatIds" value="@seat.SeatId" class="seat-input"
+                                                               data-seat="@seat.SeatNumber" data-fare="@fare" @(isBooked ? "disabled" : "") />
+                                                        <span class="seat @(isBooked ? "seat-booked" : "seat-available")">@seat.SeatNumber</span>
+                                                    </label>
+                                                }
+                                            </div>
+
+                                            <div class="aisle"></div>
+
+                                            <div class="seat-side">
+                                                @foreach (var seat in rowSeats.Skip(2).Take(2))
+                                                {
+                                                    var isBooked = booked.Contains(seat.SeatId);
+                                                    <label class="seat-wrapper">
+                                                        <input type="checkbox" name="seatIds" value="@seat.SeatId" class="seat-input"
+                                                               data-seat="@seat.SeatNumber" data-fare="@fare" @(isBooked ? "disabled" : "") />
+                                                        <span class="seat @(isBooked ? "seat-booked" : "seat-available")">@seat.SeatNumber</span>
+                                                    </label>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+
+                                <div class="bus-bottom-label">REAR / EXIT</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm summary-card">
+                    <div class="card-body p-4">
+                        <h4 class="fw-bold mb-4">Booking summary</h4>
+
+                        <div class="d-flex justify-content-between mb-3 gap-3">
+                            <span class="text-muted">Selected seats</span>
+                            <strong id="selectedSeat" class="text-end">None</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Tickets</span>
+                            <strong id="ticketCount">0 / @Model.RemainingTicketSlots</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Fare per ticket</span>
+                            <strong id="fareText">৳ 0.00</strong>
+                        </div>
+
+                        <div class="border-top pt-3 d-flex justify-content-between">
+                            <span class="fw-semibold">Total</span>
+                            <strong class="fs-4 text-primary" id="totalText">৳ 0.00</strong>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100 mt-4" id="continueBtn" disabled>
+                            Continue to Passenger Details →
+                        </button>
+
+                        <p class="text-muted small text-center mt-3 mb-0">
+                            Seat availability is checked again before booking.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<style>
+    .seat-card { overflow: hidden; }
+    .seat-count {
+        font-size: .85rem;
+        color: #687385;
+        font-weight: 600;
+    }
+
+    .seat-legend {
+        display:flex;
+        flex-wrap:wrap;
+        gap:20px;
+        font-size:.85rem;
+        color:#344054;
+    }
+    .seat-legend span { display:inline-flex; align-items:center; gap:7px; }
+    .legend-dot {
+        width:13px;
+        height:13px;
+        border-radius:3px;
+        display:inline-block;
+        border:1px solid #b8c0ca;
+    }
+    .available-dot { background:#fff; }
+    .selected-dot { background:#18a957; border-color:#18a957; }
+    .booked-dot { background:#aeb5bd; border-color:#aeb5bd; }
+
+    .bus-layout {
+        width:min(100%, 430px);
+        margin:0 auto;
+        border:3px solid #a93636;
+        border-radius:6px 6px 18px 18px;
+        background:#ead0bd;
+        box-shadow:0 8px 24px rgba(31,41,55,.10);
+        overflow:hidden;
+    }
+    .bus-top-labels {
+        height:27px;
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        background:#f7f7f7;
+        border-bottom:2px solid #b03b3b;
+        color:#565656;
+        font-size:8px;
+        font-weight:700;
+        text-align:center;
+        align-items:center;
+        letter-spacing:.03em;
+    }
+    .bus-top-labels strong { color:#5a5a5a; }
+
+    .bus-interior { padding:11px 10px 13px; }
+    .driver-row {
+        display:grid;
+        grid-template-columns:1fr 74px;
+        gap:10px;
+        align-items:center;
+        margin-bottom:11px;
+    }
+    .driver-space { min-height:1px; }
+    .driver-seat {
+        height:38px;
+        border:1px solid #777;
+        border-radius:4px;
+        background:#f2e3d5;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        gap:5px;
+        font-size:9px;
+        font-weight:700;
+        color:#444;
+    }
+
+    .special-grid {
+        width:150px;
+        margin:0 auto 9px;
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:7px;
+    }
+    .gd-row {
+        min-height:30px;
+        display:flex;
+        align-items:center;
+        margin-bottom:5px;
+    }
+    .gd-row .seat-wrapper { width:42px; }
+
+    .regular-seat-map { display:flex; flex-direction:column; gap:6px; }
+    .seat-row {
+        display:grid;
+        grid-template-columns:1fr 27px 1fr;
+        gap:5px;
+        align-items:center;
+    }
+    .seat-side {
+        display:grid;
+        grid-template-columns:repeat(2, minmax(0, 1fr));
+        gap:7px;
+    }
+    .aisle { min-height:1px; }
+
+    .seat-wrapper {
+        display:block;
+        cursor:pointer;
+        min-width:0;
+    }
+    .seat-input {
+        position:absolute;
+        opacity:0;
+        width:1px;
+        height:1px;
+        margin:0;
+    }
+    .seat {
+        height:30px;
+        min-width:0;
+        padding:0 3px;
+        border:1px solid #777f87;
+        border-radius:4px;
+        background:#d5d5d5;
+        color:#252525;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-size:10px;
+        line-height:1;
+        font-weight:700;
+        transition:transform .12s ease, box-shadow .12s ease, background .12s ease;
+        user-select:none;
+    }
+    .seat-available { background:#d8d8d8; }
+    .seat-wrapper:hover .seat-available {
+        transform:translateY(-1px);
+        box-shadow:0 2px 7px rgba(0,0,0,.15);
+        border-color:#3f6ea7;
+    }
+    .seat-booked {
+        background:#aeb5bd;
+        border-color:#939aa2;
+        color:#fff;
+        cursor:not-allowed;
+    }
+    .seat-input:checked + .seat {
+        background:#16a34a;
+        border-color:#087b36;
+        color:#fff;
+        box-shadow:0 0 0 2px rgba(22,163,74,.20);
+        transform:translateY(-1px);
+    }
+    .bus-bottom-label {
+        margin:12px -2px -3px;
+        padding-top:7px;
+        border-top:1px dashed rgba(102,45,45,.45);
+        text-align:center;
+        color:#8b5555;
+        font-size:8px;
+        font-weight:700;
+        letter-spacing:.12em;
+    }
+
+    .summary-card { position:sticky; top:24px; }
+    @@media (max-width:991px) {
+        .summary-card { position:static; }
+    }
+    @@media (max-width:520px) {
+        .bus-layout { width:100%; }
+        .bus-interior { padding:8px; }
+        .seat-row { grid-template-columns:1fr 18px 1fr; gap:3px; }
+        .seat-side { gap:4px; }
+        .special-grid { width:135px; }
+        .seat { height:28px; font-size:9px; }
+    }
+</style>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const seats = Array.from(document.querySelectorAll(".seat-input"));
+            const selected = document.getElementById("selectedSeat");
+            const ticketCount = document.getElementById("ticketCount");
+            const fareText = document.getElementById("fareText");
+            const totalText = document.getElementById("totalText");
+            const button = document.getElementById("continueBtn");
+            const maxSelectable = @Model.RemainingTicketSlots;
+
+            function money(value) {
+                return "৳ " + value.toLocaleString("en-BD", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
+
+            function update() {
+                const checked = seats.filter(s => s.checked);
+                const count = checked.length;
+                const fare = Number(checked[0]?.dataset.fare || @fare);
+                const total = fare * count;
+
+                if (count === 0) {
+                    selected.textContent = "None";
+                    ticketCount.textContent = `0 / ${maxSelectable}`;
+                    fareText.textContent = money(0);
+                    totalText.textContent = money(0);
+                    button.disabled = true;
+                } else {
+                    selected.textContent = checked.map(s => s.dataset.seat).join(", ");
+                    ticketCount.textContent = `${count} / ${maxSelectable}`;
+                    fareText.textContent = money(fare);
+                    totalText.textContent = money(total);
+                    button.disabled = count < 1 || count > maxSelectable;
+                }
+
+                // Once the customer's allowed number is selected, keep other seats disabled
+                // until one of the selected seats is unselected.
+                seats.forEach(s => {
+                    if (!s.checked && !s.disabled) {
+                        s.dataset.limitDisabled = count >= maxSelectable ? "true" : "false";
+                        if (count >= maxSelectable) s.disabled = true;
+                    }
+                });
+
+                if (count < maxSelectable) {
+                    seats.forEach(s => {
+                        if (s.dataset.limitDisabled === "true") {
+                            s.disabled = false;
+                            delete s.dataset.limitDisabled;
+                        }
+                    });
+                }
+            }
+
+            // Explicitly handle clicks on the visible seat card.
+            // This keeps selection reliable even when CSS/label behaviour differs by browser.
+            document.querySelectorAll(".seat-wrapper .seat").forEach(seatButton => {
+                seatButton.addEventListener("click", function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    const input = seatButton.parentElement?.querySelector(".seat-input");
+                    if (!input || input.disabled) return;
+
+                    input.checked = !input.checked;
+                    input.dispatchEvent(new Event("change", { bubbles: true }));
+                });
+            });
+
+            seats.forEach(s => s.addEventListener("change", update));
+            update();
+        });
+    </script>
+}

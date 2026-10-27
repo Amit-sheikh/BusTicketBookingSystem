@@ -1,0 +1,342 @@
+﻿@model BusTicketBookingSystem.Models.NewFolder.Booking
+
+@{
+    ViewData["Title"] = "Cancel Ticket";
+
+    var cancellationFeePercentage =
+        ViewBag.CancellationFeePercentage ?? 0m;
+
+    var cancellationFee =
+        ViewBag.CancellationFee ?? 0m;
+
+    var refundAmount =
+        ViewBag.RefundAmount ?? 0m;
+
+    var hoursUntilDeparture =
+        ViewBag.HoursUntilDeparture ?? 0d;
+}
+
+<div class="container py-5">
+
+    <!-- Page Header -->
+    <div class="text-center mb-4">
+        <span class="eyebrow">TICKET CANCELLATION</span>
+
+        <h1 class="page-title mb-2">
+            Cancel Ticket
+        </h1>
+
+        <p class="text-muted">
+            Please review the cancellation details before
+            confirming your cancellation.
+        </p>
+    </div>
+
+
+    <!-- Cancellation Card -->
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+
+                <!-- Card Header -->
+                <div class="p-4 bg-light border-bottom">
+
+                    <div class="d-flex justify-content-between
+                                align-items-center flex-wrap gap-2">
+
+                        <div>
+                            <h4 class="mb-1">
+                                Ticket Cancellation
+                            </h4>
+
+                            <small class="text-muted">
+                                Booking #@Model.BookingId
+                            </small>
+                        </div>
+
+                        @if (Model.Ticket != null)
+                        {
+                            <span class="badge bg-primary rounded-pill px-3 py-2">
+                                @Model.Ticket.TicketCode
+                            </span>
+                        }
+
+                    </div>
+
+                </div>
+
+
+                <!-- Journey Information -->
+                <div class="p-4">
+
+                    <h5 class="mb-3">
+                        Journey Information
+                    </h5>
+
+                    <div class="row g-3">
+
+                        <!-- Bus -->
+                        <div class="col-md-6">
+
+                            <div class="border rounded-3 p-3 h-100">
+
+                                <small class="text-muted d-block mb-1">
+                                    Bus
+                                </small>
+
+                                <strong>
+                                    @Model.Schedule?.Vehicle?.CompanyName
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Seat -->
+                        <div class="col-md-6">
+
+                            <div class="border rounded-3 p-3 h-100">
+
+                                <small class="text-muted d-block mb-1">
+                                    Seat
+                                </small>
+
+                                <strong>
+                                    @Model.Seat?.SeatNumber
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Route -->
+                        <div class="col-md-6">
+
+                            <div class="border rounded-3 p-3 h-100">
+
+                                <small class="text-muted d-block mb-1">
+                                    Route
+                                </small>
+
+                                <strong>
+                                    @Model.Schedule?.Route?.OriginDistrict
+                                    →
+                                    @Model.Schedule?.Route?.DestinationDistrict
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Departure -->
+                        <div class="col-md-6">
+
+                            <div class="border rounded-3 p-3 h-100">
+
+                                <small class="text-muted d-block mb-1">
+                                    Departure
+                                </small>
+
+                                <strong>
+                                    @(Model.Schedule?.DepartureTime
+                                                                        .ToString("dd MMM yyyy, hh:mm tt")
+                                                                        ?? "N/A")
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Cancellation Calculation -->
+                <div class="p-4 border-top">
+
+                    <h5 class="mb-3">
+                        Cancellation & Refund
+                    </h5>
+
+                    <div class="bg-light rounded-4 p-4">
+
+                        <!-- Original Amount -->
+                        <div class="d-flex justify-content-between
+                                    align-items-center mb-3">
+
+                            <span class="text-muted">
+                                Ticket Amount
+                            </span>
+
+                            <strong>
+                                ৳ @Model.TotalAmount.ToString("N2")
+                            </strong>
+
+                        </div>
+
+
+                        <!-- Cancellation Fee -->
+                        <div class="d-flex justify-content-between
+                                    align-items-center mb-3">
+
+                            <span class="text-muted">
+                                Cancellation Fee
+                                (@cancellationFeePercentage%)
+                            </span>
+
+                            <strong class="text-danger">
+                                - ৳ @cancellationFee.ToString("N2")
+                            </strong>
+
+                        </div>
+
+
+                        <hr />
+
+
+                        <!-- Refund -->
+                        <div class="d-flex justify-content-between
+                                    align-items-center">
+
+                            <span class="fw-semibold">
+                                Refund Amount
+                            </span>
+
+                            <strong class="fs-4 text-success">
+                                ৳ @refundAmount.ToString("N2")
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Time Information -->
+                <div class="px-4 pb-3">
+
+                    @if (hoursUntilDeparture >= 24)
+                    {
+                        <div class="alert alert-info rounded-4 mb-0">
+
+                            <strong>
+                                Cancellation Policy:
+                            </strong>
+
+                            You are cancelling more than 24 hours
+                            before departure, so a
+                            @cancellationFeePercentage% cancellation
+                            fee applies.
+
+                        </div>
+                    }
+                    else if (hoursUntilDeparture >= 6)
+                    {
+                        <div class="alert alert-warning rounded-4 mb-0">
+
+                            <strong>
+                                Cancellation Policy:
+                            </strong>
+
+                            Your departure is within 6–24 hours,
+                            so a
+                            @cancellationFeePercentage% cancellation
+                            fee applies.
+
+                        </div>
+                    }
+                    else if (hoursUntilDeparture >= 2)
+                    {
+                        <div class="alert alert-warning rounded-4 mb-0">
+
+                            <strong>
+                                Cancellation Policy:
+                            </strong>
+
+                            Your departure is within 2–6 hours,
+                            so a
+                            @cancellationFeePercentage% cancellation
+                            fee applies.
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-danger rounded-4 mb-0">
+
+                            <strong>
+                                Cancellation Policy:
+                            </strong>
+
+                            Your departure is less than 2 hours
+                            away. The full ticket amount will be
+                            charged as the cancellation fee.
+
+                        </div>
+                    }
+
+                </div>
+
+
+                <!-- Confirmation -->
+                <div class="p-4 border-top">
+
+                    <div class="alert alert-danger rounded-4">
+
+                        <strong>
+                            Are you sure you want to cancel this ticket?
+                        </strong>
+
+                        <br />
+
+                        This action cannot be undone.
+
+                    </div>
+
+
+                    <div class="d-flex justify-content-end
+                                gap-2 flex-wrap">
+
+                        <!-- Keep Ticket -->
+                        <a asp-action="MyBookings"
+                           class="btn btn-outline-secondary px-4">
+
+                            Keep Ticket
+
+                        </a>
+
+
+                        <!-- Confirm Cancellation -->
+                        <form asp-action="Cancel"
+                              asp-route-id="@Model.BookingId"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="btn btn-danger px-4">
+
+                                Confirm Cancellation
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

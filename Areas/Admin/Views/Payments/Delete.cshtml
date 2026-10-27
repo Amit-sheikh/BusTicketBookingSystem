@@ -1,0 +1,187 @@
+@model BusTicketBookingSystem.Models.NewFolder.Payment
+
+@{
+    ViewData["Title"] = "Delete Payment";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h1 class="fw-bold text-danger mb-1">
+                Delete Payment
+            </h1>
+
+            <p class="text-muted mb-0">
+                Review the payment information before deleting it.
+            </p>
+        </div>
+
+        <a asp-area="Admin"
+           asp-controller="Payments"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            Back to List
+
+        </a>
+
+    </div>
+
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body p-4">
+
+            <div class="alert alert-warning">
+
+                <strong>Warning!</strong>
+                Are you sure you want to delete this payment?
+                This action cannot be undone.
+
+            </div>
+
+
+            <div class="row g-4">
+
+                <!-- Payment ID -->
+                <div class="col-md-6">
+
+                    <label class="fw-bold">
+                        Payment ID
+                    </label>
+
+                    <p>
+                        #@Model.PaymentId
+                    </p>
+
+                </div>
+
+
+                <!-- Booking -->
+                <div class="col-md-6">
+
+                    <label class="fw-bold">
+                        Booking
+                    </label>
+
+                    <p>
+                        Booking #@Model.BookingId
+                    </p>
+
+                </div>
+
+
+                <!-- Customer -->
+                <div class="col-md-6">
+
+                    <label class="fw-bold">
+                        Customer
+                    </label>
+
+                    <p>
+
+                        @(Model.Booking?.User?.FullName
+                                                ?? Model.Booking?.User?.Email
+                                                ?? "Unknown")
+
+                    </p>
+
+                </div>
+
+
+                <!-- Amount -->
+                <div class="col-md-6">
+
+                    <label class="fw-bold">
+                        Amount
+                    </label>
+
+                    <p class="text-success fw-bold">
+
+                        @Model.Amount.ToString("N2") BDT
+
+                    </p>
+
+                </div>
+
+
+                <!-- Method -->
+                <div class="col-md-6">
+
+                    <label class="fw-bold">
+                        Payment Method
+                    </label>
+
+                    <p>
+                        @Model.Method
+                    </p>
+
+                </div>
+
+
+                <!-- Status -->
+                <div class="col-md-6">
+
+                    <label class="fw-bold">
+                        Payment Status
+                    </label>
+
+                    <p>
+                        @Model.Status
+                    </p>
+
+                </div>
+
+
+                <!-- Date -->
+                <div class="col-md-6">
+
+                    <label class="fw-bold">
+                        Payment Date
+                    </label>
+
+                    <p>
+                        @Model.PaymentDate.ToString("dd MMM yyyy, hh:mm tt")
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <hr class="my-4" />
+
+
+            <form asp-area="Admin"
+                  asp-controller="Payments"
+                  asp-action="Delete"
+                  asp-route-id="@Model.PaymentId"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit"
+                        class="btn btn-danger px-4">
+
+                    Yes, Delete Payment
+
+                </button>
+
+                <a asp-area="Admin"
+                   asp-controller="Payments"
+                   asp-action="Index"
+                   class="btn btn-secondary ms-2">
+
+                    Cancel
+
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,172 @@
+@model BusTicketBookingSystem.ViewModels.ScheduleCreateViewModel
+
+@{
+    ViewData["Title"] = "Edit Schedule";
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <div>
+                    <h1 class="fw-bold mb-1">Edit Schedule</h1>
+
+                    <p class="text-muted mb-0">
+                        Update the bus schedule information.
+                    </p>
+                </div>
+
+                <a asp-area="Admin"
+                   asp-controller="Schedules"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Back to List
+                </a>
+
+            </div>
+
+
+            <!-- Form Card -->
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <!-- Validation Summary -->
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3">
+                    </div>
+
+
+                    <form asp-area="Admin"
+                          asp-controller="Schedules"
+                          asp-action="Edit"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+
+                        <!-- Vehicle -->
+                        <div class="mb-3">
+
+                            <label asp-for="VehicleId"
+                                   class="form-label fw-semibold">
+                                Vehicle
+                            </label>
+
+                            <select asp-for="VehicleId"
+                                    asp-items="Model.Vehicles"
+                                    class="form-select">
+
+                                <option value="0">
+                                    -- Select Vehicle --
+                                </option>
+
+                            </select>
+
+                            <span asp-validation-for="VehicleId"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+
+                        <!-- Route -->
+                        <div class="mb-3">
+
+                            <label asp-for="RouteId"
+                                   class="form-label fw-semibold">
+                                Route
+                            </label>
+
+                            <select asp-for="RouteId"
+                                    asp-items="Model.Routes"
+                                    class="form-select">
+
+                                <option value="0">
+                                    -- Select Route --
+                                </option>
+
+                            </select>
+
+                            <span asp-validation-for="RouteId"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+
+                        <!-- Departure Time -->
+                        <div class="mb-3">
+
+                            <label asp-for="DepartureTime"
+                                   class="form-label fw-semibold">
+                                Departure Time
+                            </label>
+
+                            <input asp-for="DepartureTime"
+                                   type="datetime-local"
+                                   class="form-control"
+                                   value="@Model.DepartureTime.ToString("yyyy-MM-ddTHH:mm")" />
+
+                            <span asp-validation-for="DepartureTime"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+
+                        <!-- Arrival Time -->
+                        <div class="mb-3">
+
+                            <label asp-for="ArrivalTime"
+                                   class="form-label fw-semibold">
+                                Arrival Time
+                            </label>
+
+                            <input asp-for="ArrivalTime"
+                                   type="datetime-local"
+                                   class="form-control"
+                                   value="@Model.ArrivalTime.ToString("yyyy-MM-ddTHH:mm")" />
+
+                            <span asp-validation-for="ArrivalTime"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+
+                        <!-- Buttons -->
+                        <div class="mt-4">
+
+                            <button type="submit"
+                                    class="btn btn-primary px-4">
+                                Update Schedule
+                            </button>
+
+                            <a asp-area="Admin"
+                               asp-controller="Schedules"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary px-4 ms-2">
+                                Cancel
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

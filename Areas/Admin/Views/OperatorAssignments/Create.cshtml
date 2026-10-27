@@ -1,0 +1,154 @@
+@{
+    ViewData["Title"] = "Assign Operator";
+}
+
+<div class="container py-4">
+
+    <!-- HEADER -->
+    <div class="mb-4">
+        <a asp-area="Admin"
+           asp-controller="OperatorAssignments"
+           asp-action="Index"
+           class="text-decoration-none">
+            ← Back to Operator Assignments
+        </a>
+
+        <h2 class="fw-bold mt-3 mb-1">
+            Assign Operator
+        </h2>
+
+        <p class="text-muted">
+            Assign an operator to a scheduled bus trip.
+        </p>
+    </div>
+
+
+    <!-- FORM CARD -->
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-body p-4 p-md-5">
+
+            <form asp-area="Admin"
+                  asp-controller="OperatorAssignments"
+                  asp-action="Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+
+                <!-- VALIDATION -->
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger"
+                     role="alert">
+                </div>
+
+
+                <!-- OPERATOR -->
+                <div class="mb-4">
+
+                    <label class="form-label fw-semibold">
+                        Select Operator
+                    </label>
+
+                    <select name="operatorUserId"
+                            class="form-select form-select-lg"
+                            asp-items="ViewBag.Operators">
+
+                        <option value="">
+                            -- Select an Operator --
+                        </option>
+
+                    </select>
+
+                    <div class="form-text">
+                        Only users with the Operator role are shown.
+                    </div>
+
+                </div>
+
+
+                <!-- SCHEDULE -->
+                <div class="mb-4">
+
+                    <label class="form-label fw-semibold">
+                        Select Bus Schedule
+                    </label>
+
+                    <select name="scheduleId"
+                            class="form-select form-select-lg"
+                            asp-items="ViewBag.Schedules">
+
+                        <option value="">
+                            -- Select a Bus Schedule --
+                        </option>
+
+                    </select>
+
+                    <div class="form-text">
+                        Select the bus trip that this operator will handle.
+                    </div>
+
+                </div>
+
+
+                <!-- INFORMATION BOX -->
+                <div class="alert alert-info border-0 rounded-3 mb-4">
+
+                    <div class="d-flex">
+
+                        <div class="fs-4 me-3">
+                            🚌
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Assignment Information
+                            </strong>
+
+                            <p class="mb-0 mt-1">
+                                The selected operator will be responsible
+                                for the selected scheduled trip.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- BUTTONS -->
+                <div class="d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn btn-primary px-4">
+
+                        ✓ Assign Operator
+
+                    </button>
+
+                    <a asp-area="Admin"
+                       asp-controller="OperatorAssignments"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary px-4">
+
+                        Cancel
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}
